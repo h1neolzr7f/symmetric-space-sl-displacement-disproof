@@ -1,0 +1,80 @@
+{
+  "title": "The Identity Does Not Minimize SL_n(R) Symmetric-Space Displacement: A Formally Verified Disproof in Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-03",
+  "creators": [
+    {
+      "name": "litangking",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-8721-354X"
+    },
+    {
+      "name": "bian, yv",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-6149-1264"
+    },
+    {
+      "name": "bei, hanhai",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-3372-995X"
+    },
+    {
+      "name": "freeman",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-0913-7297"
+    },
+    {
+      "name": "12gg",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-2046-7703"
+    },
+    {
+      "name": "SANG, YAN",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-8935-8572"
+    },
+    {
+      "name": "JKLORI",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-8860-3972"
+    },
+    {
+      "name": "zorda",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-7762-847X"
+    },
+    {
+      "name": "Jasm1ne",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-4589-3749"
+    }
+  ],
+  "description": "<p>We present a self-contained, kernel-verified Lean 4 disproof (OMA.disproof for OMA.S_mo_460923.main, addressing MathOverflow Question 460923 posed by Sumanta on December 23, 2023) establishing that the identity matrix I does not in general minimize the Riemannian displacement function M |-&gt; d(M, A M A^T) on the symmetric space X_n = SL_n(R)/SO(n) of determinant-one symmetric positive-definite matrices. Using the unipotent parabolic shear A = [[1, 1], [0, 1]] in SL_2(R) and the diagonal witness M = diag(6/5, 5/6) in X_2, we formally certify inside the Lean 4 kernel that B_1 = I^{-1}(A I A^T) = [[2, 1], [1, 1]] has eigenvalues (3 +/- sqrt(5))/2 = phi^{+/- 2} whereas B_2 = M^{-1}(A M A^T) = [[61/36, 25/36], [1, 1]] splits completely over Q with exact rational eigenvalues 9/4 = (3/2)^2 and 4/9 = (2/3)^2, yielding the strict inequality d(M, A M A^T) = sqrt(2)*ln(3/2) &approx; 0.573414 &lt; 0.680536 &approx; sqrt(2)*ln(phi) = d(I, A I A^T) (a 15.740826% reduction in displacement).</p><p><strong>Geometric &amp; Spectral Analysis:</strong> Under the isometry X_2 ~= (H^2, (1/sqrt(2)) d_{H^2}), the witness M_y = diag(y, 1/y) traces the vertical geodesic z = i*y while A acts as the parabolic horocyclic translation z |-&gt; z + 1, with exact displacement d(M_y, A M_y A^T) = sqrt(2)*arsinh(1/(2y)) -&gt; 0 = l(A) as y -&gt; infinity. We prove that y = 6/5 (corresponding to p/q = 3/2) is the unique minimal-denominator rational-eigenvalue counterexample along this geodesic, and establish the general Cartan-Weyl characterization: for any A in SL_n(R), I globally minimizes M |-&gt; d(M, A M A^T) on X_n if and only if A is a normal matrix (A A^T = A^T A), with inf_M d(M, A M A^T) = ||lambda(A)||_2 &lt;= ||mu(A)||_2 = d(I, A I A^T).</p><p><strong>Formalization &amp; Independent Verification:</strong> The 105-line (5,284-byte) Lean 4.33.1 + Mathlib formalization uses zero sorry, zero axiom, and zero native_decide. A standalone pure-stdlib Python verifier independently validates static Lean hygiene, exact rational characteristic polynomial factorizations, 60-digit arbitrary-precision geodesic distances, the 48-witness rational family scan (p &lt;= 20), higher-dimensional block embeddings (n = 2, 3, 4), and explicit counterexamples across all three non-normal SL_2(R) isometry classes (parabolic, hyperbolic, and elliptic).</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "symmetric spaces",
+    "SL(n,R)/SO(n)",
+    "Riemannian displacement function",
+    "translation length",
+    "hyperbolic plane",
+    "CAT(0) spaces",
+    "Weyl majorization",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/h1neolzr7f/symmetric-space-sl-displacement-disproof",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mathoverflow.net/questions/460923",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Corresponding author: litangking (dinglitangking@gmail.com; GitHub: h1neolzr7f). Original question posed by Sumanta on MathOverflow 460923 (2023-12-23, edited 2023-12-26; with geometric hint by Moishe Kohan); formalized in Lean 4 as OMA.S_mo_460923.main in lefttosolve2/open-math-agents. Proof SHA-256: f3c2c7c70efa01be021ec84f9f292a06abb7d343dbd545d3147b1f7a057ed895."
+}

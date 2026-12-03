@@ -1,0 +1,801 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=0.62in,bottom=0.62in,left=0.74in,right=0.74in]{geometry}
+\linespread{0.94}
+\emergencystretch=1.5em
+\usepackage{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK SC}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!70!black]{hyperref}
+\urlstyle{tt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Pos}{\mathcal{P}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arsinh}{\operatorname{arsinh}}
+\newcommand{\code}[1]{{\normalfont\texttt{\small\nolinkurl{#1}}}}
+\newcommand{\tcode}[1]{{\normalfont\texttt{\scriptsize\nolinkurl{#1}}}}
+\newcommand{\orcidicon}[1]{\href{https://orcid.org/#1}{\,\tikz[baseline=-0.55ex]\node[circle,fill={rgb,255:red,166;green,206;blue,57},inner sep=0.7pt,text=white,font=\sffamily\bfseries\tiny]{iD};}}
+
+\title{\textbf{The Identity Does Not Minimize $\mathrm{SL}_n(\mathbb{R})$ Symmetric-Space\\ Displacement: A Formally Verified Disproof in Lean~4}}
+
+\author{
+  \textbf{litangking}\orcidicon{0009-0004-8721-354X}\thanks{Corresponding author: \href{mailto:dinglitangking@gmail.com}{\code{dinglitangking@gmail.com}} (GitHub: \href{https://github.com/h1neolzr7f}{\code{h1neolzr7f}}).},
+  \textbf{yv bian}\orcidicon{0009-0002-6149-1264},
+  \textbf{hanhai bei}\orcidicon{0009-0002-3372-995X},
+  \textbf{freeman}\orcidicon{0009-0004-0913-7297},
+  \textbf{12gg}\orcidicon{0009-0001-2046-7703},\\[3pt]
+  \textbf{YAN SANG}\orcidicon{0009-0001-8935-8572},
+  \textbf{JKLORI}\orcidicon{0009-0003-8860-3972},
+  \textbf{zorda}\orcidicon{0009-0003-7762-847X},
+  and \textbf{Jasm1ne}\orcidicon{0009-0002-4589-3749}
+  \\[6pt]
+  \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})\\[2pt]
+  \small \href{https://github.com/h1neolzr7f/symmetric-space-sl-displacement-disproof}{\code{github.com/h1neolzr7f/symmetric-space-sl-displacement-disproof}}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On the Riemannian symmetric space of non-compact type $X_n = \SL_n(\R)/\SO(n)$, modeled as the manifold $\Pos_n^1$ of $n \times n$ real symmetric positive-definite matrices of determinant~$1$ equipped with the $\SL_n(\R)$-invariant geodesic distance $d(M,N) = \frac{1}{2}\sqrt{\sum_{i=1}^n (\ln \lambda_i(M^{-1}N))^2}$ and congruence action $A \cdot M = A M A^\top$, MathOverflow Question~460923 (posed by Sumanta in December 2023 and formalized in Lean~4 as \code{OMA.S_mo_460923.main}) asks whether the identity matrix $I \in X_n$ always minimizes the displacement function $M \mapsto d(M, A M A^\top)$, i.e., whether $d(I, A I A^\top) \le d(M, A M A^\top)$ holds for all $n \in \N$, $A \in \SL_n(\R)$, and $M \in X_n$. We present a self-contained, kernel-verified Lean~4 disproof (\code{OMA.disproof}) refuting this universal inequality via an explicit $2 \times 2$ witness pair: the parabolic unipotent shear $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr) \in \SL_2(\R)$ and the diagonal positive-definite matrix $M = \diag(6/5, 5/6) \in X_2$. For this pair, $B_1 = I^{-1}(A I A^\top) = \bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$ has eigenvalues $\frac{3 \pm \sqrt{5}}{2} = \varphi^{\pm 2}$, whereas $B_2 = M^{-1}(A M A^\top) = \bigl(\begin{smallmatrix} 61/36 & 25/36 \\ 1 & 1 \end{smallmatrix}\bigr)$ splits completely over $\Q$ with exact rational eigenvalues $9/4 = (3/2)^2$ and $4/9 = (2/3)^2$, yielding the strict inequality
+\[
+  d(M, A M A^\top) \;=\; \sqrt{2}\ln\frac{3}{2} \;\approx\; 0.573414 \;<\; 0.680536 \;\approx\; \sqrt{2}\ln\varphi \;=\; d(I, A I A^\top),
+\]
+a $15.740826\%$ strict reduction in geodesic displacement. Beyond the Lean~4 kernel proof ($105$ lines, $5{,}284$ bytes; zero \code{sorry}, zero \code{axiom}, zero \code{native_decide}), we analyze the underlying hyperbolic geometry of $X_2 \cong (\HH^2, \frac{1}{\sqrt{2}}d_{\HH^2})$, prove that $y = 6/5$ is the unique minimal-denominator rational-eigenvalue counterexample along the vertical geodesic $M_y = \diag(y, y^{-1})$, and establish the general Cartan--Weyl characterization: for any $A \in \SL_n(\R)$, the identity $I$ globally minimizes $M \mapsto d(M, A M A^\top)$ on $X_n$ if and only if $A$ is a normal matrix ($A A^\top = A^\top A$), with infimum translation length $\ell(A) = \|\lambda(A)\|_2 \le \|\mu(A)\|_2 = d(I, A I A^\top)$. An independent pure-Python verifier re-validates all static hygiene metrics, rational characteristic polynomial factorizations, $60$-digit geodesic distances, the $48$-witness rational family scan ($p \le 20$), higher-dimensional block embeddings ($n \in \{2,3,4\}$), and counterexamples across all three non-normal $\SL_2(\R)$ isometry classes in $0.0197\text{ s}$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Symmetric spaces; $\mathrm{SL}_n(\mathbb{R})/\mathrm{SO}(n)$; Riemannian displacement function; Translation length; Hyperbolic plane; $\mathrm{CAT}(0)$ spaces; Weyl majorization; Lean~4; Formal verification.\\
+\noindent\textbf{MSC 2020:} 53C35 (Primary); 22E46, 51F99, 15A42, 68V15 (Secondary).
+
+\section{Introduction}
+\label{sec:intro}
+
+The symmetric space $X_n = \SL_n(\R)/\SO(n)$ is the archetypal higher-rank Riemannian symmetric space of non-compact type~\cite{helgason2001differential,bridson1999metric,lang1999fundamentals}. Identifying each coset $g\,\SO(n)$ with the determinant-one symmetric positive-definite matrix $M = g g^\top \in \Pos_n^1$, the Lie group $\SL_n(\R)$ acts transitively by congruence $A \cdot M := A M A^\top$, preserving the canonical $\SL_n(\R)$-invariant Riemannian metric $g_M(U,V) = \frac{1}{4}\tr(M^{-1} U M^{-1} V)$ of non-positive sectional curvature. Because $X_n$ is a Hadamard manifold---complete, simply connected, and globally $\mathrm{CAT}(0)$---every pair of points $M, N \in X_n$ is joined by a unique minimizing geodesic whose length admits the explicit spectral formula~\cite{bhatia2007positive,bridson1999metric}
+\begin{equation}
+\label{eq:dist-intro}
+  d(M, N) \;=\; \frac{1}{2}\sqrt{\sum_{i=1}^n \bigl(\ln \lambda_i(M^{-1} N)\bigr)^2},
+\end{equation}
+where $\lambda_1(M^{-1}N), \dots, \lambda_n(M^{-1}N) > 0$ are the eigenvalues of $M^{-1}N$ (equivalently, the eigenvalues and singular values of the symmetric positive-definite matrix $M^{-1/2} N M^{-1/2}$).
+
+In December 2023, while studying Richard D. Canary's informal lecture notes on Anosov representations~\cite{canary2021anosov}, MathOverflow user Sumanta posed Question~460923~\cite{mo460923} (created December 23, 2023; edited December 26, 2023 to make all quantifiers explicit):
+\begin{quote}\itshape
+  Is it true that $d_{X_d}(I, A(I)) \le d_{X_d}(M, A(M))$ for all $A \in \SL(d, \R)$ and all $M \in X_d$?
+\end{quote}
+In the comments beneath the post, Moishe Kohan immediately observed that the universal answer is negative and pointed to the $d = 2$ hyperbolic-plane case with the parabolic isometry $z \mapsto z + 1$; however, Sumanta replied that they had been unable to construct an explicit counterexample pair $(A, M)$, and the MathOverflow thread remained formally unanswered (\code{answer_count} $= 0$) through December 2026. The universal conjecture was subsequently formalized verbatim in Lean~4 as \code{OMA.S_mo_460923.main} in the \code{lefttosolve2/open-math-agents} benchmark repository.
+
+In this paper, we present a compact, completely self-contained, kernel-verified Lean~4 disproof (\code{OMA.disproof}) of \code{OMA.S_mo_460923.main} in Lean~\code{v4.33.1} + Mathlib~\cite{moura2021lean4,mathlib2020lean}, together with a full geometric, algebraic, and spectral analysis of the displacement function $\delta_A(M) := d(M, A M A^\top)$ on $X_n$.
+
+\begin{theorem}[Main Theorem, \code{OMA.disproof}]
+\label{thm:main}
+The universal statement \code{OMA.S_mo_460923.main} is false: there exist $n \in \N$, $A \in \R^{n \times n}$ with $\det(A) = 1$, and $M \in \Pos_n^1$ ($M$ symmetric positive-definite with $\det(M) = 1$) such that
+\[
+  d(M, A M A^\top) \;<\; d(I, A I A^\top).
+\]
+Specifically, for $n = 2$,
+\[
+  A \;=\; \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \in \SL_2(\R),
+  \qquad
+  M \;=\; \begin{pmatrix} 6/5 & 0 \\ 0 & 5/6 \end{pmatrix} \in X_2,
+\]
+the transition matrices $B_1 = I^{-1}(A I A^\top) = \bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$ and $B_2 = M^{-1}(A M A^\top) = \bigl(\begin{smallmatrix} 61/36 & 25/36 \\ 1 & 1 \end{smallmatrix}\bigr)$ have characteristic polynomials
+\[
+  \chi_{B_1}(X) = X^2 - 3X + 1 = (X - r_1)(X - r_2), \qquad
+  \chi_{B_2}(X) = X^2 - \frac{97}{36}X + 1 = \left(X - \frac{9}{4}\right)\left(X - \frac{4}{9}\right),
+\]
+where $r_1 = \frac{3+\sqrt{5}}{2} = \varphi^2$ and $r_2 = \frac{3-\sqrt{5}}{2} = r_1^{-1}$, yielding the strict inequality
+\[
+  d(M, A M A^\top) = \sqrt{2}\ln\frac{3}{2} \;\approx\; 0.573414254956
+  \;<\; 0.680536289374 \;\approx\; \sqrt{2}\ln\varphi = d(I, A I A^\top).
+\]
+\end{theorem}
+
+\begin{remark}[Scope and Attribution Honesty]
+\label{rem:scope}
+Two points of mathematical attribution deserve explicit statement:
+\begin{enumerate}
+  \item \textbf{Problem origin and prior insight:} The question was posed by Sumanta on MathOverflow~460923~\cite{mo460923} (citing Canary's lecture notes~\cite{canary2021anosov}), and Moishe Kohan noted in the comments that the parabolic map $z \mapsto z+1$ on $\HH^2$ refutes the $d=2$ case. The failure of the identity to minimize displacement for non-normal isometries is an immediate consequence of classical $\mathrm{CAT}(0)$ translation-length theory~\cite{bridson1999metric} and Weyl's multiplicative majorization~\cite{weyl1949inequalities}.
+  \item \textbf{Contributions of this work:} Our contribution is (a)~a minimal, zero-axiom, kernel-verified Lean~4 disproof (\code{OMA.disproof}, $105$ lines, $5{,}284$ bytes) of \code{OMA.S_mo_460923.main} whose rational-eigenvalue witness $M = \diag(6/5, 5/6)$ eliminates irrational root arithmetic on the $B_2$ branch; (b)~a proof that $y = 6/5$ is the unique minimal-denominator rational-eigenvalue witness along the vertical geodesic $M_y = \diag(y, y^{-1})$; (c)~a complete Cartan--Weyl characterization showing that $I$ minimizes $\delta_A$ on $X_n$ if and only if $A$ is normal ($A A^\top = A^\top A$), clarifying the exact inversion relative to Canary's Cartan/Jordan inequality $\ell(A) = \|\lambda(A)\|_2 \le \|\mu(A)\|_2 = d(I, A(I))$; and (d)~a standalone pure-Python $60$-digit verifier and primary-source prior-art audit.
+\end{enumerate}
+\end{remark}
+
+\section{Formal Statement and Symmetric-Space Geometry}
+\label{sec:statement}
+
+\subsection{The Lean~4 Target \texorpdfstring{\code{OMA.S_mo_460923.main}}{OMA.S\_mo\_460923.main}}
+
+The upstream file \code{OMAStatements/S_mo_460923.lean} ($21$ lines, $822$ bytes; SHA-256 digest
+\begin{center}
+  \tcode{db0661ad923f9bd5acbd9b640eae2b1abc8519abd73e397bf06d77fb3daf16af}
+\end{center}
+\noindent) defines the ambient matrix type, the symmetric space membership predicate, the geodesic distance function, and the target universal claim in namespace \code{OMA.S_mo_460923}:
+\begin{itemize}
+  \item \code{Mat}: \texttt{abbrev Mat (n : $\N$) := Matrix (Fin n) (Fin n) $\R$};
+  \item \code{InSymmetricSpace}: \texttt{def InSymmetricSpace \{n : $\N$\} (M : Mat n) : Prop := M.PosDef $\land$ M.det = 1};
+  \item \code{distance}: \texttt{noncomputable def distance \{n : $\N$\} (M N : Mat n) : $\R$ :=}
+    \[
+      \frac{1}{2}\,\sqrt{\bigl(\texttt{\small (M$^{-1}$ * N).charpoly.roots.map}\;(\lambda t \mapsto (\ln t)^2)\bigr)\code{.sum}};
+    \]
+  \item \code{main}:
+    \begin{align*}
+      &\forall\,(n : \N)\,(A\,M : \code{Mat}\;n),\;
+      A\code{.det} = 1 \;\to\; \code{InSymmetricSpace}\;M \;\to \\
+      &\qquad \code{distance}\;1\;(A \cdot 1 \cdot A^\top) \le \code{distance}\;M\;(A \cdot M \cdot A^\top).
+    \end{align*}
+\end{itemize}
+In Lean~4, \code{Matrix.charpoly} is the monic characteristic polynomial $\det(X I - B) \in \R[X]$, and \code{Polynomial.roots} returns its multiset of real roots counted with algebraic multiplicity. Because $M$ and $N$ are real symmetric positive-definite matrices, $M^{-1} N$ is similar via $M^{1/2}$ to the symmetric positive-definite matrix $M^{-1/2} N M^{-1/2}$, so $\chi_{M^{-1} N}(X)$ splits completely over $\R$ into $n$ strictly positive roots counted with multiplicity. Thus the multiset sum in \code{distance} reproduces~\eqref{eq:dist-intro} verbatim.
+
+\subsection{Riemannian Normalization and Congruence Invariance}
+
+To connect \code{OMA.S_mo_460923.distance} cleanly with both Helgason~\cite{helgason2001differential} and Canary~\cite{canary2021anosov}, we recall the exact Riemannian normalization. Let $\mathfrak{sl}_n(\R) = \mathfrak{so}(n) \oplus \mathfrak{p}$ be the Cartan decomposition into skew-symmetric and trace-zero symmetric matrices. Equipping $\mathfrak{p}$ with the $\operatorname{Ad}(\SO(n))$-invariant inner product $\langle X, Y \rangle_{\mathfrak{p}} = \tr(XY)$ (which equals $\frac{1}{2n} B(X, Y)$, where $B(X,Y) = 2n\tr(XY)$ is the Killing form of $\mathfrak{sl}_n(\R)$), the diffeomorphism $\pi : \SL_n(\R)/\SO(n) \to \Pos_n^1$, $g\,\SO(n) \mapsto g g^\top$, has differential $d\pi_I(X) = X + X^\top = 2X$ for $X \in \mathfrak{p}$. Pushing $\langle \cdot, \cdot \rangle_{\mathfrak{p}}$ forward along $\pi$ yields the $\SL_n(\R)$-invariant Riemannian metric
+\begin{equation}
+\label{eq:riem-metric}
+  g_M(U, V) \;=\; \frac{1}{4}\tr\!\left(M^{-1} U M^{-1} V\right), \qquad U, V \in T_M \Pos_n^1.
+\end{equation}
+
+\begin{proposition}[Geodesic Distance and Isometry Invariance]
+\label{prop:metric-invariance}
+Under the Riemannian metric~\eqref{eq:riem-metric} on $X_n = \Pos_n^1$:
+\begin{enumerate}
+  \item Every $g \in \SL_n(\R)$ acts on $X_n$ as a global Riemannian isometry via $M \mapsto g M g^\top$.
+  \item For every $M, N \in X_n$, the unique minimizing geodesic from $M$ to $N$ ($t \in [0,1]$) is
+  \[
+    \gamma(t) \;=\; M^{1/2}\exp\!\bigl(t \ln(M^{-1/2} N M^{-1/2})\bigr)M^{1/2},
+  \]
+  whose Riemannian length is
+  \[
+    d(M, N) \;=\; \frac{1}{2}\bigl\|\ln(M^{-1/2} N M^{-1/2})\bigr\|_F
+    \;=\; \frac{1}{2}\sqrt{\sum_{i=1}^n \bigl(\ln \lambda_i(M^{-1} N)\bigr)^2}.
+  \]
+  \item In particular, for $M = I$ and $N = A A^\top$ ($A \in \SL_n(\R)$), the eigenvalues of $A A^\top$ are $\sigma_i(A)^2$ where $\sigma_1(A) \ge \dots \ge \sigma_n(A) > 0$ are the singular values of $A$, so
+  \begin{equation}
+  \label{eq:cartan-norm}
+    d(I, A I A^\top) \;=\; \frac{1}{2}\sqrt{\sum_{i=1}^n \bigl(\ln(\sigma_i(A)^2)\bigr)^2}
+    \;=\; \sqrt{\sum_{i=1}^n \bigl(\ln \sigma_i(A)\bigr)^2}
+    \;=\; \|\mu(A)\|_2,
+  \end{equation}
+  where $\mu(A) = (\ln \sigma_1(A), \dots, \ln \sigma_n(A)) \in \R^n$ is the Cartan projection of $A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $g \in \SL_n(\R)$, the differential of $\Phi_g(M) = g M g^\top$ is $d(\Phi_g)_M(U) = g U g^\top$, and cyclicity of trace gives
+\begin{align*}
+  g_{\Phi_g(M)}(g U g^\top, g V g^\top)
+  &= \frac{1}{4}\tr\bigl((g^{-\top} M^{-1} g^{-1})(g U g^\top)(g^{-\top} M^{-1} g^{-1})(g V g^\top)\bigr) \\
+  &= \frac{1}{4}\tr(M^{-1} U M^{-1} V) \;=\; g_M(U, V),
+\end{align*}
+proving~(1). Applying the isometry $\Phi_{M^{-1/2}}$ maps $(M, N)$ to $(I, S)$ where $S = M^{-1/2} N M^{-1/2} \in \Pos_n^1$. Writing $S = \exp(2X)$ with $X = \frac{1}{2}\ln S \in \mathfrak{p}$, the geodesic $\gamma(t) = \exp(2tX)$ has constant tangent speed~\cite{bhatia2007positive,lang1999fundamentals}
+\[
+  \sqrt{g_{\gamma(t)}\bigl(\gamma'(t), \gamma'(t)\bigr)} \;=\; \sqrt{\tr(X^2)} \;=\; \frac{1}{2}\|\ln S\|_F.
+\]
+Since $S = M^{1/2}(M^{-1} N)M^{-1/2}$ is similar to $M^{-1} N$, their eigenvalues coincide, establishing~(2). Finally, for $N = A A^\top$, $\lambda_i(A A^\top) = \sigma_i(A)^2$ implies $\frac{1}{2}\ln \lambda_i(A A^\top) = \ln \sigma_i(A)$, yielding~\eqref{eq:cartan-norm}.
+\end{proof}
+
+\subsection{Explicit Isometry between \texorpdfstring{$(X_2, d)$}{(X\_2, d)} and the Hyperbolic Plane \texorpdfstring{$\HH^2$}{H\^{}2}}
+\label{subsec:h2}
+
+When $n = 2$, $X_2 = \SL_2(\R)/\SO(2)$ is isometric to a rescaled hyperbolic plane. Let $\HH^2 = \{z = x + i y \in \C : y > 0\}$ carry the standard constant-curvature $-1$ hyperbolic metric $ds_{\HH^2}^2 = (dx^2 + dy^2)/y^2$, whose geodesic distance satisfies
+\begin{equation}
+\label{eq:h2-dist}
+  \cosh d_{\HH^2}(z_1, z_2) \;=\; 1 + \frac{|z_1 - z_2|^2}{2 \operatorname{Im}(z_1)\operatorname{Im}(z_2)}.
+\end{equation}
+The group $\SL_2(\R)$ acts transitively by orientation-preserving isometries on $\HH^2$ via M\"obius transformations $g \cdot z = \frac{az+b}{cz+d}$, with stabilizer $\SO(2)$ at $i$. For any $z = x + i y \in \HH^2$, the upper-triangular representative
+\[
+  g_z \;=\; \begin{pmatrix} y^{1/2} & x y^{-1/2} \\ 0 & y^{-1/2} \end{pmatrix} \in \SL_2(\R)
+\]
+satisfies $g_z \cdot i = x + i y = z$, inducing the $\SL_2(\R)$-equivariant bijection $\Psi : \HH^2 \to X_2$:
+\begin{equation}
+\label{eq:psi-map}
+  \Psi(x + i y) \;:=\; g_z g_z^\top \;=\; \frac{1}{y}\begin{pmatrix} x^2 + y^2 & x \\ x & 1 \end{pmatrix} \in \Pos_2^1.
+\end{equation}
+
+\begin{proposition}[Exact Scaling Factor $1/\sqrt{2}$ on $X_2$]
+\label{prop:h2-isometry}
+The equivariant bijection $\Psi : \HH^2 \to X_2$ satisfies
+\begin{equation}
+\label{eq:h2-scaling}
+  d\bigl(\Psi(z_1), \Psi(z_2)\bigr) \;=\; \frac{1}{\sqrt{2}}\, d_{\HH^2}(z_1, z_2)
+  \qquad \forall\, z_1, z_2 \in \HH^2.
+\end{equation}
+In particular, $(X_2, d)$ has constant Gaussian curvature $K = -2$. Along the vertical geodesic $z = iy$ ($y > 0$), $\Psi(iy) = M_y := \diag(y, y^{-1})$, and for the parabolic translation $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$ (acting on $\HH^2$ as $z \mapsto z+1$),
+\begin{equation}
+\label{eq:vertical-formula}
+  \delta_A(M_y) \;:=\; d(M_y, A M_y A^\top) \;=\; \frac{1}{\sqrt{2}}\, d_{\HH^2}(iy, 1 + iy) \;=\; \sqrt{2}\,\arsinh\!\left(\frac{1}{2y}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By $\SL_2(\R)$-transitivity and two-point homogeneity of $\HH^2$, it suffices to check~\eqref{eq:h2-scaling} for $z_1 = i$ and $z_2 = e^t i$ ($t \ge 0$), where $d_{\HH^2}(i, e^t i) = t$. We have $\Psi(i) = I$ and $\Psi(e^t i) = \diag(e^t, e^{-t})$, so~\eqref{eq:dist-intro} yields
+\[
+  d\bigl(\Psi(i), \Psi(e^t i)\bigr)
+  \;=\; \frac{1}{2}\sqrt{(\ln e^t)^2 + (\ln e^{-t})^2}
+  \;=\; \frac{1}{2}\sqrt{2t^2}
+  \;=\; \frac{t}{\sqrt{2}}
+  \;=\; \frac{1}{\sqrt{2}}\, d_{\HH^2}(i, e^t i).
+\]
+Since scaling a Riemannian distance by $c = 1/\sqrt{2}$ multiplies sectional curvature by $c^{-2} = 2$, the Gaussian curvature of $(X_2, d)$ is $K = -2$. For $z_1 = iy$ and $z_2 = A \cdot (iy) = 1 + iy$, formula~\eqref{eq:h2-dist} gives
+\[
+  \cosh d_{\HH^2}(iy, 1 + iy) \;=\; 1 + \frac{1}{2y^2}
+  \;\implies\;
+  \sinh\!\left(\frac{d_{\HH^2}(iy, 1+iy)}{2}\right) \;=\; \frac{1}{2y},
+\]
+so $d_{\HH^2}(iy, 1+iy) = 2\,\arsinh\!\bigl(\frac{1}{2y}\bigr)$. Dividing by $\sqrt{2}$ yields~\eqref{eq:vertical-formula}.
+\end{proof}
+
+Equation~\eqref{eq:vertical-formula} immediately reveals the geometric failure of Sumanta's conjecture: as a point $z = iy$ ascends toward the parabolic fixed point $\infty \in \partial_\infty \HH^2$ along the vertical geodesic, the horocyclic translation $z \mapsto z+1$ shrinks exponentially in hyperbolic metric, driving $\delta_A(M_y) = \sqrt{2}\,\arsinh(1/(2y)) \to 0$ strictly monotonically!
+
+\section{The Explicit Counterexample and Rational-Eigenvalue Minimality}
+\label{sec:counterexample}
+
+\subsection{Direct Algebraic Verification of Theorem~\ref{thm:main}}
+
+Fix $n = 2$, $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$, and $M = \diag(6/5, 5/6) = M_{6/5}$. Clearly $\det(A) = 1$, $\det(M) = (6/5)(5/6) = 1$, and $M$ is symmetric positive-definite (all diagonal entries are strictly positive), so $M \in X_2$.
+
+\paragraph{Identity branch ($B_1$).}
+Since $I^{-1} = I$,
+\[
+  B_1 \;=\; I^{-1}(A I A^\top) \;=\; \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix} \;=\; \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}.
+\]
+Thus $\tr(B_1) = 3$ and $\det(B_1) = 1$, giving $\chi_{B_1}(X) = X^2 - 3X + 1 = (X - r_1)(X - r_2)$ with
+\[
+  r_1 = \frac{3 + \sqrt{5}}{2} = \varphi^2 \approx 2.618033988750,
+  \qquad
+  r_2 = \frac{3 - \sqrt{5}}{2} = \varphi^{-2} = r_1^{-1} \approx 0.381966011250,
+\]
+where $\varphi = \frac{1+\sqrt{5}}{2}$ is the golden ratio. Since $\ln r_2 = -\ln r_1$, the sum of squared logarithms is $2(\ln r_1)^2$, and hence
+\begin{equation}
+\label{eq:d1-exact}
+  d(I, A I A^\top)
+  \;=\; \frac{1}{2}\sqrt{2(\ln r_1)^2}
+  \;=\; \frac{1}{\sqrt{2}}\ln\!\left(\frac{3+\sqrt{5}}{2}\right)
+  \;=\; \sqrt{2}\ln\varphi.
+\end{equation}
+
+\paragraph{Witness branch ($B_2$).}
+We have $M^{-1} = \diag(5/6, 6/5)$, and
+\[
+  A M A^\top
+  \;=\; \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+        \begin{pmatrix} 6/5 & 0 \\ 0 & 5/6 \end{pmatrix}
+        \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}
+  \;=\; \begin{pmatrix} 61/30 & 5/6 \\ 5/6 & 5/6 \end{pmatrix},
+\]
+so that
+\[
+  B_2 \;=\; M^{-1}(A M A^\top)
+  \;=\; \begin{pmatrix} 5/6 & 0 \\ 0 & 6/5 \end{pmatrix}
+        \begin{pmatrix} 61/30 & 5/6 \\ 5/6 & 5/6 \end{pmatrix}
+  \;=\; \begin{pmatrix} 61/36 & 25/36 \\ 1 & 1 \end{pmatrix}.
+\]
+Its trace and determinant are $\tr(B_2) = \frac{61}{36} + 1 = \frac{97}{36}$ and $\det(B_2) = \frac{61}{36} - \frac{25}{36} = 1$. Remarkably, $\frac{97}{36} = \frac{81 + 16}{36} = \frac{9}{4} + \frac{4}{9}$, so the characteristic polynomial factors completely over $\Q$:
+\[
+  \chi_{B_2}(X) \;=\; X^2 - \frac{97}{36}X + 1 \;=\; \left(X - \frac{9}{4}\right)\left(X - \frac{4}{9}\right).
+\]
+Since $4/9 = (9/4)^{-1}$ and $9/4 = (3/2)^2$, the sum of squared logarithms is $2(\ln(9/4))^2$, giving
+\begin{equation}
+\label{eq:d2-exact}
+  d(M, A M A^\top)
+  \;=\; \frac{1}{2}\sqrt{2\bigl(\ln(9/4)\bigr)^2}
+  \;=\; \frac{1}{\sqrt{2}}\ln\frac{9}{4}
+  \;=\; \sqrt{2}\ln\frac{3}{2}.
+\end{equation}
+
+\paragraph{Strict comparison.}
+Comparing the leading eigenvalues requires only a single rational squaring step:
+\[
+  \frac{9}{4} < \frac{3 + \sqrt{5}}{2}
+  \;\Longleftrightarrow\;
+  \frac{3}{2} < \sqrt{5}
+  \;\Longleftrightarrow\;
+  \frac{9}{4} < 5
+  \qquad \Bigl(\text{algebraic excess } 5 - \frac{9}{4} = \frac{11}{4} > 0\Bigr).
+\]
+Because $1 < 9/4 < r_1$, strict monotonicity of $\ln$ on $(0, \infty)$ yields $0 < \ln(9/4) < \ln r_1$, hence $2(\ln(9/4))^2 < 2(\ln r_1)^2$, and taking square roots and dividing by~$2$ gives $d(M, A M A^\top) < d(I, A I A^\top)$. To $60$ decimal digits (independently certified in \code{scripts/01_verify_artifact.py}):
+{\footnotesize
+\begin{align*}
+  d(I, A I A^\top) &= 0.680536289373600403147848065182921433849308083637980452999205\ldots,\\
+  d(M, A M A^\top) &= 0.573414254955639256215652118220313226169428215729488528001271\ldots,\\
+  d(I, A I A^\top) - d(M, A M A^\top) &= 0.107122034417961146932195946962608207679879867908491924997934\ldots,
+\end{align*}}
+corresponding to a ratio $d_2/d_1 = 0.84259173817672\ldots$ (a $15.740826\%$ displacement drop).
+
+\subsection{Why \texorpdfstring{$y = 6/5$}{y = 6/5}? Minimal-Denominator Rational-Eigenvalue Uniqueness}
+
+At first glance, choosing $M = \diag(6/5, 5/6)$ rather than a simpler integer diagonal matrix such as $\diag(2, 1/2)$ might appear arbitrary. In fact, $y = 6/5$ is algebraically canonical for formal verification! For a general vertical witness $M_y = \diag(y, y^{-1})$ ($y > 0$), direct multiplication gives
+\[
+  B(y) \;=\; M_y^{-1}(A M_y A^\top) \;=\; \begin{pmatrix} 1 + y^{-2} & y^{-2} \\ 1 & 1 \end{pmatrix},
+  \qquad
+  \tr(B(y)) = 2 + \frac{1}{y^2},
+  \qquad
+  \det(B(y)) = 1.
+\]
+If one chose $y = 2$, then $\tr(B(2)) = 9/4$ and $\chi_{B(2)}(X) = X^2 - \frac{9}{4}X + 1$ has irrational roots $\frac{9 \pm \sqrt{17}}{8}$, forcing the formal proof to manipulate two distinct quadratic irrationals ($\sqrt{5}$ and $\sqrt{17}$). The next theorem characterizes precisely when $\chi_{B(y)}(X)$ splits over $\Q$.
+
+\begin{theorem}[Rational-Eigenvalue Parametrization and Minimal-Denominator Uniqueness]
+\label{thm:rational-family}
+Let $y \in \Q_{>0}$ and $B(y) = M_y^{-1}(A M_y A^\top)$ for $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$ and $M_y = \diag(y, y^{-1})$. Then:
+\begin{enumerate}
+  \item The characteristic polynomial $\chi_{B(y)}(X) = X^2 - (2 + y^{-2})X + 1$ splits over $\Q$ if and only if there exist coprime integers $p > q \ge 1$ such that
+  \begin{equation}
+  \label{eq:pq-param}
+    y \;=\; \frac{pq}{p^2 - q^2},
+  \end{equation}
+  in which case the eigenvalues of $B(y)$ are the exact rational squares $\lambda_+ = (p/q)^2$ and $\lambda_- = (q/p)^2$, and $\delta_A(M_y) = \sqrt{2}\ln(p/q)$.
+  \item Such a rational-eigenvalue witness strictly beats the identity ($\delta_A(M_y) < \delta_A(I)$) if and only if $y > 1$, equivalently $1 < p/q < \varphi = \frac{1+\sqrt{5}}{2}$.
+  \item Among all rational-eigenvalue counterexamples~\eqref{eq:pq-param} with $y > 1$, the pair $(p, q) = (3, 2)$---yielding $y = 6/5$, $\lambda_+ = 9/4$, and $\tr(B(6/5)) = 97/36$---achieves the unique minimum denominator of $y$ ($\operatorname{denom}(y) = 5$) and the unique minimum sum $p + q = 5$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\det(B(y)) = 1$, $\chi_{B(y)}(X)$ has rational roots iff $\lambda_+ \in \Q_{>1}$ satisfies $\lambda_+ + \lambda_+^{-1} = 2 + y^{-2}$, which rewrites as $(\lambda_+ - 1)^2 / \lambda_+ = y^{-2}$, so $\lambda_+$ must be a rational square! Writing $\lambda_+ = (p/q)^2$ with coprime integers $p > q \ge 1$ gives
+\[
+  \frac{1}{y} \;=\; \frac{p}{q} - \frac{q}{p} \;=\; \frac{p^2 - q^2}{pq}
+  \;\Longleftrightarrow\;
+  y \;=\; \frac{pq}{p^2 - q^2}.
+\]
+Because $\gcd(p, q) = 1$, we have $\gcd(pq, p^2 - q^2) = 1$ (any prime dividing $pq$ divides either $p$ or $q$, hence cannot divide $p^2 - q^2$), so the fraction $\frac{pq}{p^2 - q^2}$ is already in lowest terms! Thus $\operatorname{denom}(y) = p^2 - q^2$.
+
+For~(2), $\delta_A(M_y) = \sqrt{2}\ln(p/q) < \sqrt{2}\ln\varphi = \delta_A(I) \iff p/q < \varphi \iff (p/q)^2 - (p/q) - 1 < 0 \iff p^2 - q^2 < pq \iff y > 1$.
+
+For~(3), since $p > q \ge 1$ and $p/q < \varphi < 2$, we must have $q \ge 2$ (if $q = 1$, then $p \ge 2$ violates $p/q < \varphi$). For $q = 2$, the only integer $p > 2$ with $p < 2\varphi \approx 3.236$ is $p = 3$, giving $p^2 - q^2 = 5$ and $p + q = 5$. For every $q \ge 3$ and $p \ge q + 1$, we have $p^2 - q^2 \ge (q+1)^2 - q^2 = 2q + 1 \ge 7 > 5$ and $p + q \ge 2q + 1 \ge 7 > 5$. Hence $(p, q) = (3, 2)$ ($y = 6/5$) is the unique minimizer of both $\operatorname{denom}(y)$ and $p + q$.
+\end{proof}
+
+Tables~\ref{tab:rational-witnesses} and~\ref{tab:geodesic-profile} present the smallest-denominator rational-eigenvalue witnesses (from the $48$ coprime witnesses found for $p \le 20$) and the monotonic displacement profile along the vertical geodesic $M_y = \diag(y, y^{-1})$, visualized in Figure~\ref{fig:hyperbolic}.
+
+\begin{table}[htbp]
+\centering
+\caption{Smallest-denominator rational-eigenvalue counterexamples $M_y = \diag(y, y^{-1})$ along the vertical geodesic for $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$, ordered by reduced denominator $\operatorname{denom}(y) = p^2 - q^2$ (out of $48$ coprime pairs with $1 < p/q < \varphi$ and $p \le 20$). The Lean~4 witness $(p,q)=(3,2)$ is highlighted in bold.}
+\label{tab:rational-witnesses}
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$(p, q)$ & $y = \frac{pq}{p^2 - q^2}$ & $\lambda_+ = (p/q)^2$ & $\lambda_- = (q/p)^2$ & $\tr(B(y))$ & $d(M_y, A M_y A^\top)$ \\
+\midrule
+\textbf{(3, 2)} & \textbf{6/5} & \textbf{9/4} & \textbf{4/9} & \textbf{97/36} & \textbf{0.573414254956} \\
+(4, 3) & 12/7 & 16/9 & 9/16 & 337/144 & 0.406843888513 \\
+(5, 4) & 20/9 & 25/16 & 16/25 & 881/400 & 0.315572636625 \\
+(6, 5) & 30/11 & 36/25 & 25/36 & 1921/900 & 0.257841618331 \\
+(7, 6) & 42/13 & 49/36 & 36/49 & 3697/1764 & 0.218001982061 \\
+(8, 7) & 56/15 & 64/49 & 49/64 & 6497/3136 & 0.188841906452 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Geodesic displacement profile along $M_y = \diag(y, y^{-1})$ ($z = iy \in \HH^2$) under the parabolic shear $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$, showing strict monotonic decay toward the unattained infimum translation length $\ell(A) = 0$.}
+\label{tab:geodesic-profile}
+\footnotesize
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Height $y$ & $\tr(B(y)) = 2 + y^{-2}$ & Leading Eigenvalue $\lambda_{\max}$ & $d_{X_2}(M_y, A M_y A^\top)$ & $d_{\HH^2}(iy, 1+iy)$ \\
+\midrule
+$1/2$ & $6$ & $5.828427124746$ & $1.246450480280$ & $1.762747174039$ \\
+$2/3$ & $17/4$ & $4.000000000000$ & $0.980258143469$ & $1.386294361120$ \\
+$4/5$ & $57/16$ & $3.255309551884$ & $0.834589204182$ & $1.180287371564$ \\
+$1$ ($M = I$) & $3$ & $2.618033988750$ & $0.680536289374$ & $0.962423650119$ \\
+$6/5$ (Lean witness) & $97/36$ & $2.250000000000$ & $0.573414254956$ & $0.810930216216$ \\
+$3/2$ & $22/9$ & $1.924950591149$ & $0.463084443467$ & $0.654900300475$ \\
+$2$ & $9/4$ & $1.640388203202$ & $0.349970426153$ & $0.494932923095$ \\
+$3$ & $19/9$ & $1.393486807239$ & $0.234624465050$ & $0.331809100539$ \\
+$5$ & $51/25$ & $1.220997512422$ & $0.141186708366$ & $0.199668157798$ \\
+$10$ & $201/100$ & $1.105124921973$ & $0.070681248432$ & $0.099958380139$ \\
+$100$ & $20001/10000$ & $1.010050124999$ & $0.007071038349$ & $0.009999958334$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.88, transform shape]
+  % ---- Left Panel: Upper Half-Plane H^2 ----
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\bfseries\small] at (2.5, 5.45) {(a) Hyperbolic Upper Half-Plane $\HH^2 \cong X_2$};
+    % Shaded upper half-plane
+    \fill[blue!4] (0,0) rectangle (4.95, 4.70);
+    % Axes
+    \draw[thick, ->] (-0.15, 0) -- (5.15, 0);
+    \node[below, font=\scriptsize] at (4.35, -0.08) {$\partial_\infty \HH^2 = \R$};
+    \draw[thick, ->] (1.15, 0) -- (1.15, 4.90);
+    \node[right=3pt, font=\scriptsize] at (1.15, 4.82) {$\operatorname{Im}(z) = y$};
+
+    % Coordinates: x_plot = 1.15 + 2.15 * x, y_plot = 1.72 * y
+    % Horocycles y=1 (1.72), y=6/5 (2.064), y=2 (3.44)
+    \draw[dashed, red!65!black, thin] (0.15, 1.72) -- (4.80, 1.72);
+    \draw[dashed, teal!70!black, thin] (0.15, 2.064) -- (4.80, 2.064);
+    \draw[dotted, gray!80!black] (0.15, 3.44) -- (4.80, 3.44);
+
+    % Hyperbolic geodesic arcs
+    \draw[red!75!black, very thick]
+      plot[domain=63.435:116.565, samples=30]
+      ({1.15 + 2.15*(0.5 + 1.118034*cos(\x))}, {1.72*(1.118034*sin(\x))});
+    \draw[teal!75!black, very thick]
+      plot[domain=67.38:112.62, samples=30]
+      ({1.15 + 2.15*(0.5 + 1.3*cos(\x))}, {1.72*(1.3*sin(\x))});
+    \draw[blue!55!black, thick]
+      plot[domain=75.96:104.04, samples=25]
+      ({1.15 + 2.15*(0.5 + 2.06155*cos(\x))}, {1.72*(2.06155*sin(\x))});
+
+    % Parabolic shift arrows z -> z+1
+    \draw[->, red!75!black, thick] (1.15, 1.72) -- (3.30, 1.72);
+    \draw[->, teal!75!black, thick] (1.15, 2.064) -- (3.30, 2.064);
+    \draw[->, blue!55!black, thick] (1.15, 3.44) -- (3.30, 3.44);
+
+    % Points with clean non-overlapping labels
+    \fill[red!75!black] (1.15, 1.72) circle (2.3pt) node[below left=1pt and 2pt, font=\scriptsize] {$i \leftrightarrow I$};
+    \fill[red!75!black] (3.30, 1.72) circle (2.3pt) node[below right=1pt and 3pt, font=\scriptsize] {$1+i$};
+    \fill[teal!75!black] (1.15, 2.064) circle (2.3pt) node[above left=1pt and 2pt, font=\scriptsize] {$\frac{6}{5}i \leftrightarrow M$};
+    \fill[teal!75!black] (3.30, 2.064) circle (2.3pt) node[above right=1pt and 3pt, font=\scriptsize] {$1+\frac{6}{5}i$};
+    \fill[blue!55!black] (1.15, 3.44) circle (2.0pt) node[left=3pt, font=\scriptsize] {$2i$};
+    \fill[blue!55!black] (3.30, 3.44) circle (2.0pt) node[right=3pt, font=\scriptsize] {$1+2i$};
+
+    % Distance labels
+    \node[red!75!black, font=\scriptsize, fill=blue!4, inner sep=1pt] at (2.225, 1.38) {$d_1 = \sqrt{2}\ln\varphi$};
+    \node[teal!75!black, font=\scriptsize, fill=blue!4, inner sep=1pt] at (2.225, 2.52) {$d_2 = \sqrt{2}\ln\frac{3}{2}$};
+    \node[blue!55!black, font=\scriptsize, fill=blue!4, inner sep=1pt] at (2.225, 3.85) {$d(M_2) \approx 0.350$};
+    \node[gray!65!black, font=\scriptsize, anchor=west] at (1.45, 4.35) {$y \to \infty \implies \delta_A(M_y) \to 0$};
+    \draw[->, gray!65!black, thick] (1.15, 3.85) -- (1.15, 4.50);
+  \end{scope}
+
+  % ---- Right Panel: Displacement Curve delta_A(M_y) vs y ----
+  \begin{scope}[xshift=7.15cm, yshift=0cm]
+    \node[font=\bfseries\small] at (3.2, 5.45) {(b) Displacement $\delta_A(M_y) = \sqrt{2}\arsinh(\frac{1}{2y})$};
+    % Plot mapping: x_plot = 1.25 * y (0..5 -> 0..6.25), y_plot = 3.6 * d (0..1.3 -> 0..4.68)
+    % Shaded counterexample region: y > 1, d < d_1
+    \fill[teal!10] (1.25, 0) rectangle (6.25, {3.6*0.680536});
+    % Grid
+    \draw[gray!22, thin] (0, 0) grid[xstep=1.25, ystep=0.9] (6.25, 4.5);
+    % Axes
+    \draw[thick, ->] (0, 0) -- (6.55, 0) node[right] {$y$};
+    \draw[thick, ->] (0, 0) -- (0, 4.90);
+    \node[right=3pt, font=\scriptsize] at (0.0, 4.82) {$\delta_A(M_y)$};
+    % Ticks on x
+    \foreach \x in {1, 2, 3, 4, 5} {
+      \draw ({1.25*\x}, 0.06) -- ({1.25*\x}, -0.06) node[below, font=\scriptsize] {$\x$};
+    }
+    % Ticks on y
+    \foreach \y/\lbl in {0.0/0.00, 0.25/0.25, 0.5/0.50, 0.75/0.75, 1.0/1.00, 1.25/1.25} {
+      \draw (0.06, {3.6*\y}) -- (-0.06, {3.6*\y}) node[left, font=\scriptsize] {$\lbl$};
+    }
+
+    \node[teal!60!black, font=\scriptsize, anchor=south east] at (6.20, 0.08) {Counterexample region: $\delta_A(M_y) < \delta_A(I)$};
+
+    % Horizontal reference lines for d_1 and d_2
+    \draw[dashed, red!75!black, thick] (0, {3.6*0.680536}) -- (6.25, {3.6*0.680536});
+    \node[red!75!black, font=\scriptsize, anchor=south east] at (6.22, {3.6*0.680536 + 0.04}) {$\delta_A(I) = 0.6805$};
+
+    \draw[dotted, teal!75!black, thick] (0, {3.6*0.573414}) -- (1.500, {3.6*0.573414});
+
+    % Smooth curve delta_A(M_y)
+    \draw[blue!70!black, very thick] plot[smooth] coordinates {
+      (0.625, 4.487)
+      (0.750, 3.855)
+      (0.833, 3.529)
+      (1.000, 3.005)
+      (1.250, 2.450)
+      (1.500, 2.064)
+      (1.875, 1.667)
+      (2.143, 1.465)
+      (2.500, 1.260)
+      (2.778, 1.136)
+      (3.409, 0.928)
+      (3.750, 0.845)
+      (5.000, 0.635)
+      (6.250, 0.508)
+    };
+
+    % Key points
+    \fill[red!75!black] (1.250, 2.450) circle (2.6pt);
+    \node[red!75!black, font=\scriptsize, anchor=south west] at (1.32, 2.52) {$I\;(y=1)$};
+
+    \fill[teal!75!black] (1.500, 2.064) circle (2.8pt);
+    \node[teal!75!black, font=\scriptsize, anchor=west, fill=teal!10, inner sep=1pt] at (1.72, 2.12) {$M\;(y=\frac{6}{5},\;\text{Lean})$};
+    \draw[teal!75!black, thin] (1.53, 2.07) -- (1.72, 2.12);
+
+    % Next rational witnesses
+    \fill[orange!85!black] (2.143, 1.465) circle (2.0pt);
+    \fill[orange!85!black] (2.778, 1.136) circle (2.0pt);
+    \fill[orange!85!black] (3.409, 0.928) circle (2.0pt);
+    \node[orange!75!black, font=\scriptsize, anchor=south west] at (2.25, 1.45) {Rational witnesses: $\frac{12}{7}, \frac{20}{9}, \frac{30}{11}$};
+
+    % Drop arrow -15.74%
+    \draw[<->, red!70!black, thick] (0.98, 2.064) -- (0.98, 2.450);
+    \node[red!70!black, font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (0.93, 2.257) {$-15.74\%$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric mechanism of \code{OMA.disproof}. \textbf{(a)}~Under the $\SL_2(\R)$-equivariant isometry $X_2 \cong (\HH^2, \frac{1}{\sqrt{2}}d_{\HH^2})$, $M_y = \diag(y, y^{-1})$ traces the vertical geodesic $iy$ while $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$ acts by horocyclic shift $z \mapsto z+1$; ascending from $y = 1$ ($I$) to $y = 6/5$ ($M$) shrinks the connecting geodesic arc. \textbf{(b)}~Exact displacement profile $\delta_A(M_y) = \sqrt{2}\arsinh(1/(2y))$, highlighting $I$ ($0.6805$), the unique minimal-denominator rational-eigenvalue Lean witness $M_{6/5}$ ($0.5734$, $-15.74\%$), subsequent rational witnesses ($12/7, 20/9, 30/11$), and decay to $\ell(A) = 0$.}
+\label{fig:hyperbolic}
+\end{figure}
+
+\section{Complete Characterization of Identity Minimizers and Higher Dimensions}
+\label{sec:characterization}
+
+Having refuted the universal inequality via a single parabolic $2 \times 2$ witness, a natural structural question arises: \emph{for precisely which matrices $A \in \SL_n(\R)$ does the identity $I$ minimize the displacement function $\delta_A(M) = d(M, A M A^\top)$?} The answer turns out to be completely elementary, sharp in every dimension $n \ge 1$, and directly illuminates the relationship to Canary's notes on Anosov representations~\cite{canary2021anosov}.
+
+\subsection{The Cartan--Weyl Characterization Theorem}
+
+For any $A \in \SL_n(\R)$, let $\sigma_1(A) \ge \dots \ge \sigma_n(A) > 0$ be its singular values and $|\lambda_1(A)| \ge \dots \ge |\lambda_n(A)| > 0$ be the moduli of its complex eigenvalues (counted with algebraic multiplicity). Define the \emph{Cartan projection} and \emph{Jordan projection} (log-spectrum) vectors in $\R^n$:
+\[
+  \mu(A) := \bigl(\ln \sigma_1(A), \dots, \ln \sigma_n(A)\bigr),
+  \qquad
+  \lambda(A) := \bigl(\ln |\lambda_1(A)|, \dots, \ln |\lambda_n(A)|\bigr).
+\]
+Notice that $\sum_{i=1}^n \mu_i(A) = \sum_{i=1}^n \lambda_i(A) = \ln|\det(A)| = 0$.
+
+\begin{theorem}[Translation Length and Characterization of Minimizers at $I$]
+\label{thm:char}
+Let $n \ge 1$ and $A \in \SL_n(\R)$. Define the translation length of $A$ on $X_n$ by $\ell(A) := \inf_{M \in X_n} d(M, A M A^\top)$. Then:
+\begin{enumerate}
+  \item For every $M = g g^\top \in X_n$ ($g \in \SL_n(\R)$),
+  \[
+    d(M, A M A^\top) \;=\; \|\mu(g^{-1} A g)\|_2 \;\ge\; \|\lambda(A)\|_2.
+  \]
+  \item The infimum translation length is given exactly by the Euclidean norm of the Jordan projection:
+  \begin{equation}
+  \label{eq:translation-length}
+    \ell(A) \;=\; \inf_{M \in X_n} d(M, A M A^\top) \;=\; \|\lambda(A)\|_2 \;=\; \sqrt{\sum_{i=1}^n \bigl(\ln |\lambda_i(A)|\bigr)^2}.
+  \end{equation}
+  \item The identity $I \in X_n$ globally minimizes $\delta_A$ on $X_n$ (i.e., $d(I, A I A^\top) \le d(M, A M A^\top)$ for all $M \in X_n$) \textbf{if and only if $A$ is a normal matrix} ($A A^\top = A^\top A$).
+  \item More generally, a point $M \in X_n$ achieves the global minimum $\delta_A(M) = \ell(A)$ if and only if $M^{-1/2} A M^{1/2}$ is normal (in particular, $\ell(A)$ is attained on $X_n$ if and only if $A$ is semisimple over $\C$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), writing $M = g \cdot I$ ($g \in \SL_n(\R)$) and using the $\SL_n(\R)$-invariance of $d$ (Proposition~\ref{prop:metric-invariance}(1)) together with~\eqref{eq:cartan-norm} gives
+\[
+  d(M, A M A^\top)
+  = d(g \cdot I, A g \cdot I)
+  = d\bigl(I, (g^{-1} A g) \cdot I\bigr)
+  = \|\mu(g^{-1} A g)\|_2.
+\]
+By Weyl's multiplicative majorization inequality~\cite{weyl1949inequalities,bhatia1997matrix}, for every matrix $C \in \SL_n(\R)$,
+\[
+  \prod_{i=1}^k |\lambda_i(C)| \;\le\; \prod_{i=1}^k \sigma_i(C) \qquad (1 \le k \le n),
+\]
+with equality at $k = n$ since $|\det(C)| = 1$. Taking logarithms gives the classical majorization $\lambda(C) \prec \mu(C)$ in $\R^n$. Applying this to $C = g^{-1} A g$ (which has the same eigenvalues as $A$, so $\lambda(C) = \lambda(A)$) and using Schur-convexity of $x \mapsto \|x\|_2^2 = \sum_{i=1}^n x_i^2$, we obtain $\|\mu(g^{-1} A g)\|_2 \ge \|\lambda(A)\|_2$, proving~(1).
+
+For~(2), choose a real Jordan basis of $\R^n$ in which $P^{-1} A P = D + N$ where $D$ is block-diagonal with $1 \times 1$ real blocks $(\lambda)$ and $2 \times 2$ conformal rotation-dilation blocks $\bigl(\begin{smallmatrix} \alpha & -\beta \\ \beta & \alpha \end{smallmatrix}\bigr)$ (note that $D$ is \emph{normal} and satisfies $\sigma_i(D) = |\lambda_i(A)|$), and $N$ is strictly upper-triangular nilpotent commuting with $D$. Conjugating further by $S_\varepsilon = \diag(1, \varepsilon, \varepsilon^2, \dots, \varepsilon^{n-1})$ rescales each strictly upper-triangular entry of $N$ by a positive power of $\varepsilon$ while leaving $D$ invariant (up to rescaling within $2 \times 2$ blocks by equal consecutive powers, which preserves normality if we repeat powers across each $2 \times 2$ block). Normalizing $g_\varepsilon = c_\varepsilon P S_\varepsilon \in \SL_n(\R)$ (for scalar $c_\varepsilon > 0$ matching determinant~$1$, since scalar multiples cancel in conjugation), we get $g_\varepsilon^{-1} A g_\varepsilon \to D$ as $\varepsilon \to 0^+$. By continuity of singular values, $\lim_{\varepsilon \to 0^+} \|\mu(g_\varepsilon^{-1} A g_\varepsilon)\|_2 = \|\mu(D)\|_2 = \|\lambda(A)\|_2$, proving~\eqref{eq:translation-length}.
+
+For~(3), $I$ globally minimizes $\delta_A$ iff $d(I, A I A^\top) = \ell(A)$, i.e., iff $\|\mu(A)\|_2^2 = \|\lambda(A)\|_2^2$. Since $\lambda(A) \prec \mu(A)$ and $t \mapsto t^2$ is \emph{strictly} convex on $\R$, Karamata's majorization inequality~\cite{bhatia1997matrix} ensures equality holds if and only if the sorted vectors coincide: $\mu_i(A) = \lambda_i(A)$, i.e., $\sigma_i(A) = |\lambda_i(A)|$ for all $1 \le i \le n$. In particular, $\sum_{i=1}^n \sigma_i(A)^2 = \sum_{i=1}^n |\lambda_i(A)|^2$. By Schur's unitary triangularization $A = U T U^*$ ($U \in \mathrm{U}(n)$, $T$ upper triangular with diagonal $\lambda_1(A), \dots, \lambda_n(A)$),
+\[
+  \sum_{i=1}^n \sigma_i(A)^2 \;=\; \|A\|_F^2 \;=\; \|T\|_F^2 \;=\; \sum_{i=1}^n |\lambda_i(A)|^2 + \sum_{i < j} |T_{ij}|^2,
+\]
+so equality holds if and only if $T_{ij} = 0$ for all $i < j$, which is equivalent to $A$ being normal ($A A^\top = A^\top A$ over $\R$).
+
+Finally,~(4) follows immediately from~(3) applied to $B := M^{-1/2} A M^{1/2}$, since $d(M, A M A^\top) = d(I, B I B^\top)$ by $\SL_n(\R)$-invariance. A real matrix is similar to a normal matrix iff it is diagonalizable over $\C$, i.e., semisimple~\cite{bridson1999metric}.
+\end{proof}
+
+\begin{remark}[Geometric Origin of the Confusion in MathOverflow~460923]
+\label{rem:canary}
+Theorem~\ref{thm:char} explains precisely why the conjecture in MathOverflow~460923~\cite{mo460923} arose when reading Canary's Anosov representation notes~\cite{canary2021anosov}: in the theory of symmetric spaces and Anosov representations, the fundamental comparison between the Cartan projection $\mu(A)$ (equivalently $d(I, A(I)) = \|\mu(A)\|_2$) and the Jordan projection $\lambda(A)$ (equivalently $\ell(A) = \inf_M d(M, A(M)) = \|\lambda(A)\|_2$) runs in the \emph{opposite} direction:
+\[
+  \inf_{M \in X_n} d(M, A M A^\top) \;=\; \|\lambda(A)\|_2 \;\le\; \|\mu(A)\|_2 \;=\; d(I, A I A^\top).
+\]
+Thus $d(I, A(I))$ is an \emph{upper} bound on the infimal displacement $\ell(A)$, never a universal lower bound on $d(M, A(M))$ unless $A$ is normal!
+\end{remark}
+
+\subsection{Higher Dimensions (\texorpdfstring{$n \ge 2$}{n >= 2}) and the \texorpdfstring{$\SL_2(\R)$}{SL\_2(R)} Isometry Trichotomy}
+
+While \code{OMA.disproof} refutes the universal statement by instantiating $n = 2$, Theorem~\ref{thm:char} shows that counterexamples exist in \emph{every} dimension $n \ge 2$ and across \emph{all three} isometry classes of $\SL_2(\R)$ (parabolic, hyperbolic, and elliptic; cf.~\cite{bridson1999metric}, Ch.~II.6).
+
+\begin{corollary}[All Dimensions $n \ge 2$]
+\label{cor:all-dims}
+For every integer $n \ge 2$, the block-diagonal matrices $A_n = \diag(A, I_{n-2}) \in \SL_n(\R)$ and $M_n = \diag(M, I_{n-2}) \in X_n$ satisfy
+\[
+  d(M_n, A_n M_n A_n^\top) \;=\; \sqrt{2}\ln\frac{3}{2} \;<\; \sqrt{2}\ln\varphi \;=\; d(I_n, A_n I_n A_n^\top).
+\]
+Only in the trivial dimensions $n \in \{0, 1\}$ (where every $A \in \SL_n(\R)$ is normal and $X_n$ is a singleton) does the inequality $d(I_n, A I_n A^\top) \le d(M, A M A^\top)$ hold universally.
+\end{corollary}
+
+\begin{proof}
+In block form, $I_n^{-1}(A_n I_n A_n^\top) = \diag(B_1, I_{n-2})$ and $M_n^{-1}(A_n M_n A_n^\top) = \diag(B_2, I_{n-2})$. The $n - 2$ additional unit eigenvalues contribute $(n - 2)(\ln 1)^2 = 0$ to the squared-logarithm sum in~\eqref{eq:dist-intro}, leaving both distances identical to the $n = 2$ case.
+\end{proof}
+
+Furthermore, non-normality---not parabolicity---is the true obstruction. Table~\ref{tab:isometry-classes} displays explicit rational witnesses (independently verified in \code{scripts/01_verify_artifact.py}) across all three $\SL_2(\R)$ isometry classes alongside a normal hyperbolic control:
+\begin{itemize}
+  \item \textbf{Parabolic (unipotent):} $A = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$ has $\ell(A) = 0$ (unattained on $X_2$), and $M = \diag(6/5, 5/6)$ reduces displacement from $0.680536$ to $0.573414$.
+  \item \textbf{Non-normal hyperbolic:} $A_h = \bigl(\begin{smallmatrix} 2 & 1 \\ 0 & 1/2 \end{smallmatrix}\bigr)$ has eigenvalues $\{2, 1/2\}$, so $\ell(A_h) = \sqrt{2}\ln 2 \approx 0.980258$. Conjugating by $g_h = \bigl(\begin{smallmatrix} 1 & -2/3 \\ 0 & 1 \end{smallmatrix}\bigr)$ diagonalizes $A_h$, so the axis point $M_* = g_h g_h^\top = \bigl(\begin{smallmatrix} 13/9 & -2/3 \\ -2/3 & 1 \end{smallmatrix}\bigr) \in X_2$ achieves $\delta_{A_h}(M_*) = \ell(A_h) \approx 0.980258 < 1.145369 \approx \delta_{A_h}(I)$ (traces $17/4 < 21/4$).
+  \item \textbf{Non-normal elliptic:} $A_e = \bigl(\begin{smallmatrix} 0 & -4 \\ 1/4 & 0 \end{smallmatrix}\bigr) = g_e R_{\pi/2} g_e^{-1}$ (with $g_e = \diag(2, 1/2)$) fixes $M_* = \diag(4, 1/4) \in X_2$, giving $\delta_{A_e}(M_*) = 0 = \ell(A_e)$ whereas $\delta_{A_e}(I) = 2\sqrt{2}\ln 2 \approx 1.960516$ (traces $2 < 257/16$).
+  \item \textbf{Normal hyperbolic control:} For $A_{\mathrm{norm}} = \diag(2, 1/2)$ and any $M = \bigl(\begin{smallmatrix} a & b \\ b & c \end{smallmatrix}\bigr) \in X_2$ ($ac - b^2 = 1$), direct calculation gives $\tr(M^{-1} A_{\mathrm{norm}} M A_{\mathrm{norm}}^\top) = \frac{17}{4} + \frac{9}{4}b^2 \ge \frac{17}{4}$, confirming that $I$ (and every diagonal matrix $b = 0$ on the vertical axis) globally minimizes $\delta_{A_{\mathrm{norm}}}$ at $\sqrt{2}\ln 2$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact behavior of the displacement function $\delta_A(M) = d(M, A M A^\top)$ across all $\SL_2(\R)$ isometry classes, verified in exact rational and $60$-digit arithmetic by \code{scripts/01_verify_artifact.py}.}
+\label{tab:isometry-classes}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Isometry Class & Witness $A$ & Point $M \in X_2$ & $\tr(B_1) \to \tr(B_2)$ & $d(I) \to d(M)$ & $\ell(A)$ \\
+\midrule
+Parabolic (Lean) & $\bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$ & $\diag(\frac{6}{5}, \frac{5}{6})$ & $3 \to \frac{97}{36}$ & $0.680536 \to 0.573414$ & $0$ (unattained) \\
+Non-normal hyperbolic & $\bigl(\begin{smallmatrix} 2 & 1 \\ 0 & 1/2 \end{smallmatrix}\bigr)$ & $\bigl(\begin{smallmatrix} 13/9 & -2/3 \\ -2/3 & 1 \end{smallmatrix}\bigr)$ & $\frac{21}{4} \to \frac{17}{4}$ & $1.145369 \to 0.980258$ & $0.980258$ \\
+Non-normal elliptic & $\bigl(\begin{smallmatrix} 0 & -4 \\ 1/4 & 0 \end{smallmatrix}\bigr)$ & $\diag(4, \frac{1}{4})$ & $\frac{257}{16} \to 2$ & $1.960516 \to 0.000000$ & $0$ (attained) \\
+Normal control & $\diag(2, \frac{1}{2})$ & any $\bigl(\begin{smallmatrix} a & b \\ b & c \end{smallmatrix}\bigr)$ & $\frac{17}{4} \to \frac{17}{4} + \frac{9}{4}b^2$ & $0.980258 \le d(M)$ & $0.980258$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Architecture of the Lean~4 Formalization}
+\label{sec:lean}
+
+The complete formal disproof lives in a single self-contained file \code{lean/mo-460923.lean} ($105$ lines, $5{,}284$ bytes), targeting Lean~\code{v4.33.1} with Mathlib, with SHA-256 digest
+\begin{center}
+  \tcode{f3c2c7c70efa01be021ec84f9f292a06abb7d343dbd545d3147b1f7a057ed895}.
+\end{center}
+It declares a single top-level theorem,
+\begin{center}
+  \texttt{theorem OMA.disproof : $\neg$ (type\_of\% @OMA.S\_mo\_460923.main)}
+\end{center}
+with $0$ auxiliary definitions, $2$ \code{let} bindings (\code{A}, \code{M}), $4$ \code{set} bindings (\code{B}$_1$, \code{r}$_1$, \code{r}$_2$, \code{B}$_2$), and $31$ internal \code{have} steps, using zero \code{sorry}, zero \code{admit}, zero custom \code{axiom}, and zero \code{native_decide}.
+
+\subsection{Design Decisions for Kernel Conciseness}
+
+Four deliberate engineering choices keep the formal proof short, transparent, and fast to elaborate inside the Lean~4 kernel:
+\begin{enumerate}
+  \item \textbf{Bypassing general symmetric-space machinery:} Rather than formalizing Riemannian metrics, matrix square roots, or $\HH^2$ isometries, the proof evaluates \code{OMA.S_mo_460923.distance} directly through Mathlib's explicit $2 \times 2$ characteristic polynomial identity \code{Matrix.charpoly_fin_two}: $\chi_B(X) = X^2 - C(\tr B) X + C(\det B)$.
+  \item \textbf{Rational splitting on $B_2$ via $y = 6/5$:} By Theorem~\ref{thm:rational-family}, selecting $M = \diag(6/5, 5/6)$ causes $\chi_{B_2}(X)$ to split into linear factors $(X - C(9/4))(X - C(4/9))$ over $\Q$. Thus \code{hB}$_2$\code{_cp} closes in six lines via \code{Polynomial.C_add}, \code{Polynomial.C_mul}, \code{ring}, and \code{norm_num}---requiring no square-root identities whatsoever on the $B_2$ branch!
+  \item \textbf{Explicit multiset root extraction:} For both $B_1$ and $B_2$, \code{Polynomial.roots_mul} (discharged by \code{Polynomial.X_sub_C_ne_zero}) and \code{Polynomial.roots_X_sub_C} rewrite \code{charpoly.roots} into exact $2$-element multisets $\{r_1\} + \{r_2\}$ and $\{9/4\} + \{4/9\}$. Because $r_2 = r_1^{-1}$ (\code{hr2_eq}) and $4/9 = (9/4)^{-1}$ (\code{hinv}), \code{Real.log_inv} collapses both mapped multiset sums to $2(\ln r_1)^2$ and $2(\ln(9/4))^2$ via \code{ring}.
+  \item \textbf{Minimal analytic comparison:} The entire real-analysis core consists of five lines (lines~96--105): \code{nlinarith} derives $3/2 < \sqrt{5}$ from $(\sqrt{5})^2 = 5$ (\code{hsq5}), \code{linarith} deduces $9/4 < r_1$ (\code{hlt_r}), \code{Real.log_pos} and \code{Real.log_lt_log} lift this to $0 < \ln(9/4) < \ln r_1$, \code{nlinarith} squares both sides to obtain $2(\ln(9/4))^2 < 2(\ln r_1)^2$, \code{Real.sqrt_lt_sqrt} applies monotonicity of $\sqrt{\cdot}$, and a final \code{linarith} contradicts the instantiated hypothesis \code{hle} (automatically canceling the outer factor of $1/2$).
+\end{enumerate}
+
+\subsection{Proof Dependency Graph and Blueprint Traceability}
+
+Figure~\ref{fig:dag} charts the complete internal dependency DAG of \code{OMA.disproof}, and Table~\ref{tab:traceability} provides a line-by-line \emph{leanblueprint}-style traceability map from each mathematical claim to its exact identifier and line range in the Lean~4 source files.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.88, transform shape,
+  node distance=0.48cm and 0.55cm,
+  box/.style={draw=blue!45!black, rounded corners=3pt, fill=blue!5, inner sep=4.5pt, font=\scriptsize, align=center},
+  b1/.style={draw=red!60!black, rounded corners=3pt, fill=red!6, inner sep=4.5pt, font=\scriptsize, align=center},
+  b2/.style={draw=teal!65!black, rounded corners=3pt, fill=teal!6, inner sep=4.5pt, font=\scriptsize, align=center},
+  cmp/.style={draw=violet!65!black, rounded corners=3pt, fill=violet!7, inner sep=4.5pt, font=\scriptsize, align=center},
+  endbox/.style={draw=black, very thick, rounded corners=3pt, fill=yellow!15, inner sep=5pt, font=\scriptsize\bfseries, align=center}
+]
+  % Top witness setup
+  \node[box] (hyp) {\texttt{\scriptsize intro h} (L9)\\ Assume \tcode{S_mo_460923.main}};
+  \node[box, right=0.8cm of hyp] (wit) {Witnesses (L10--11)\\ $A=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$, $M=\diag(\frac{6}{5},\frac{5}{6})$};
+  \node[box, right=0.8cm of wit] (valid) {\tcode{hA}, \tcode{hM} (L12--17)\\ $\det A=1$, $M\in X_2$};
+  \node[box, below=0.55cm of wit] (hle) {\tcode{hle} (L18--19): unfold \tcode{distance} at $(2, A, M)$};
+
+  \draw[->] (hyp) -- (hle);
+  \draw[->] (wit) -- (valid);
+  \draw[->] (wit) -- (hle);
+  \draw[->] (valid) -- (hle);
+
+  % Left branch: B1
+  \node[b1, below left=0.65cm and 1.25cm of hle] (b1eq) {\tcode{h1inv}, \tcode{hB}$_1$\tcode{_eq} (L21--28)\\ $B_1 = \bigl(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\bigr)$};
+  \node[b1, below=0.45cm of b1eq] (b1td) {\tcode{hB}$_1$\tcode{_tr}, \tcode{hB}$_1$\tcode{_det} (L29--34)\\ $\tr B_1 = 3$, $\det B_1 = 1$};
+  \node[b1, below=0.45cm of b1td] (b1cp) {\tcode{hsq5}, \tcode{hr_add}, \tcode{hr_mul}, \tcode{hB}$_1$\tcode{_cp} (L35--50)\\ $\chi_{B_1}=(X-r_1)(X-r_2)$};
+  \node[b1, below=0.45cm of b1cp] (b1sum) {\tcode{hB}$_1$\tcode{_roots}, \tcode{hr2_eq}, \tcode{hB}$_1$\tcode{_sum} (L51--59)\\ $\sum(\ln\lambda_i)^2 = 2(\ln r_1)^2$};
+
+  % Right branch: B2
+  \node[b2, below right=0.65cm and 1.25cm of hle] (b2eq) {\tcode{hMinv}, \tcode{hB}$_2$\tcode{_eq} (L61--70)\\ $B_2 = \bigl(\begin{smallmatrix}61/36&25/36\\1&1\end{smallmatrix}\bigr)$};
+  \node[b2, below=0.45cm of b2eq] (b2td) {\tcode{hB}$_2$\tcode{_tr}, \tcode{hB}$_2$\tcode{_det} (L71--76)\\ $\tr B_2 = \frac{97}{36}$, $\det B_2 = 1$};
+  \node[b2, below=0.45cm of b2td] (b2cp) {\tcode{hB}$_2$\tcode{_cp} (L77--84)\\ $\chi_{B_2}=(X-\frac{9}{4})(X-\frac{4}{9})$};
+  \node[b2, below=0.45cm of b2cp] (b2sum) {\tcode{hB}$_2$\tcode{_roots}, \tcode{hinv}, \tcode{hB}$_2$\tcode{_sum} (L85--93)\\ $\sum(\ln\lambda_i)^2 = 2(\ln\frac{9}{4})^2$};
+
+  % Analytic comparison chain
+  \node[cmp, below=0.55cm of $(b1sum.south)!0.5!(b2sum.south)$] (cmp1) {\tcode{h0}, \tcode{hgt}, \tcode{hlt_r} (L96--99): $\frac{3}{2} < \sqrt{5} \implies \frac{9}{4} < r_1$};
+  \node[cmp, below=0.45cm of cmp1] (cmp2) {\tcode{hlog_pos}, \tcode{hlog_lt}, \tcode{hsq_lt}, \tcode{hsqrt_lt} (L100--104)\\ $\sqrt{2(\ln\frac{9}{4})^2} < \sqrt{2(\ln r_1)^2}$};
+  \node[endbox, below=0.45cm of cmp2] (qed) {\tcode{OMA.disproof} (L95, L105): \texttt{\scriptsize rw [hB$_1$\_sum, hB$_2$\_sum] at hle; linarith} $\;\Longrightarrow\; \bot$};
+
+  % Edges
+  \draw[->] (hle) -| (b1eq);
+  \draw[->] (hle) -| (b2eq);
+  \draw[->] (b1eq) -- (b1td);
+  \draw[->] (b1td) -- (b1cp);
+  \draw[->] (b1cp) -- (b1sum);
+  \draw[->] (b2eq) -- (b2td);
+  \draw[->] (b2td) -- (b2cp);
+  \draw[->] (b2cp) -- (b2sum);
+  \draw[->] (b1cp.east) to[out=-15, in=155] (cmp1.west);
+  \draw[->] (b1sum.south) |- (qed.west);
+  \draw[->] (b2sum.south) |- (qed.east);
+  \draw[->] (cmp1) -- (cmp2);
+  \draw[->] (cmp2) -- (qed);
+\end{tikzpicture}
+\caption{Internal proof dependency DAG of \code{OMA.disproof} in \code{lean/mo-460923.lean} ($105$ lines, $31$ internal \code{have} steps). The left branch evaluates $B_1 = I^{-1}(A I A^\top)$ via $\sqrt{5}$, the right branch splits $B_2 = M^{-1}(A M A^\top)$ completely over $\Q$, and the bottom analytic chain derives a strict contradiction against \code{hle}.}
+\label{fig:dag}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4 declaration and proof-step traceability table (\emph{leanblueprint} convention) mapping every component of the disproof to its exact location in \code{lean/OMAStatements/S_mo_460923.lean} and \code{lean/mo-460923.lean}.}
+\label{tab:traceability}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+File & Lines & Lean Identifier(s) & Mathematical Role \\
+\midrule
+\tcode{S_mo_460923.lean} & L7--9 & \tcode{Mat}, \tcode{InSymmetricSpace} & $\R^{n\times n}$ and $X_n = \Pos_n^1$ ($M \succ 0$, $\det M = 1$) \\
+\tcode{S_mo_460923.lean} & L15--16 & \tcode{distance} & $\frac{1}{2}\sqrt{\sum (\ln\lambda_i(M^{-1}N))^2}$ via \tcode{charpoly.roots} \\
+\tcode{S_mo_460923.lean} & L18--19 & \tcode{OMA.S_mo_460923.main} & Universal conjecture $d(I, AIA^\top) \le d(M, AMA^\top)$ \\
+\midrule
+\tcode{mo-460923.lean} & L8--11 & \tcode{OMA.disproof}, \tcode{A}, \tcode{M} & Target negation; witness $A = \bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$, $M = \diag(\frac{6}{5},\frac{5}{6})$ \\
+\tcode{mo-460923.lean} & L12--19 & \tcode{hA}, \tcode{hM}, \tcode{hle} & Certify $\det A = 1$, $M \in X_2$; instantiate \tcode{main} at $n=2$ \\
+\tcode{mo-460923.lean} & L21--34 & \tcode{h1inv}, \tcode{hB}$_1$\tcode{_eq}, \tcode{hB}$_1$\tcode{_tr}, \tcode{hB}$_1$\tcode{_det} & Compute $B_1 = \bigl(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\bigr)$, $\tr B_1 = 3$, $\det B_1 = 1$ \\
+\tcode{mo-460923.lean} & L35--50 & \tcode{hsq5}, \tcode{hr_add}, \tcode{hr_mul}, \tcode{hB}$_1$\tcode{_cp} & Factor $\chi_{B_1}(X) = (X - r_1)(X - r_2)$, $r_{1,2} = \frac{3\pm\sqrt{5}}{2}$ \\
+\tcode{mo-460923.lean} & L51--59 & \tcode{hB}$_1$\tcode{_roots}, \tcode{hr2_eq}, \tcode{hB}$_1$\tcode{_sum} & Collapse root sum to $2(\ln r_1)^2$ via $r_2 = r_1^{-1}$ \\
+\tcode{mo-460923.lean} & L61--76 & \tcode{hMinv}, \tcode{hB}$_2$\tcode{_eq}, \tcode{hB}$_2$\tcode{_tr}, \tcode{hB}$_2$\tcode{_det} & Compute $B_2 = \bigl(\begin{smallmatrix}61/36&25/36\\1&1\end{smallmatrix}\bigr)$, $\tr B_2 = \frac{97}{36}$, $\det B_2 = 1$ \\
+\tcode{mo-460923.lean} & L77--84 & \tcode{hB}$_2$\tcode{_cp} & Rational splitting $\chi_{B_2}(X) = (X-\frac{9}{4})(X-\frac{4}{9})$ \\
+\tcode{mo-460923.lean} & L85--93 & \tcode{hB}$_2$\tcode{_roots}, \tcode{hinv}, \tcode{hB}$_2$\tcode{_sum} & Collapse root sum to $2(\ln\frac{9}{4})^2$ via $\frac{4}{9} = (\frac{9}{4})^{-1}$ \\
+\tcode{mo-460923.lean} & L95--99 & \tcode{h0}, \tcode{hgt}, \tcode{hlt_r} & Elementary inequality $\frac{3}{2} < \sqrt{5} \implies \frac{9}{4} < r_1$ \\
+\tcode{mo-460923.lean} & L100--105 & \tcode{hlog_pos}, \tcode{hlog_lt}, \tcode{hsq_lt}, \tcode{hsqrt_lt} & Monotonicity of $\ln$, $(\cdot)^2$, $\sqrt{\cdot}$; close by \tcode{linarith} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Independent Verification, Prior-Art Audit, and Methodology}
+\label{sec:verification}
+
+\subsection{Stage~1: Independent Exact-Arithmetic Verification}
+
+Sharing zero code with Lean~4 or Mathlib, \code{scripts/01_verify_artifact.py} uses strictly Python standard-library arithmetic (\code{fractions.Fraction} and $80$-digit \code{decimal.Decimal}, reporting $60$ verified digits) and completes in $0.0197\text{ s}$, writing \code{reports/verification_report.json}. It independently checks:
+\begin{enumerate}
+  \item \textbf{Cryptographic digests and static Lean hygiene:} \code{lean/mo-460923.lean} ($105$ lines, $5{,}284$ bytes) and \code{lean/OMAStatements/S_mo_460923.lean} ($21$ lines, $822$ bytes), matching the SHA-256 digests recorded in Sections~\ref{sec:statement} and~\ref{sec:lean}; $1$ theorem, $0$ auxiliary definitions, $31$ internal \code{have} steps, exact target signature match, and $0$ occurrences of forbidden tokens (\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}, \code{partial}).
+  \item \textbf{Exact rational algebra and $60$-digit geodesic certification:} Exact rational verification of $B_1$, $B_2$, $A M A^\top$, $\tr(B_1) = 3$, $\tr(B_2) = 97/36$, $\chi_{B_2}(X) = (X-9/4)(X-4/9)$, algebraic excess $5 - (3/2)^2 = 11/4$, and $60$-digit agreement between matrix-eigenvalue distance~\eqref{eq:dist-intro}, closed forms $\sqrt{2}\ln\varphi$ and $\sqrt{2}\ln(3/2)$, and the hyperbolic-plane formula~\eqref{eq:vertical-formula} (maximum discrepancy $6 \times 10^{-80}$).
+  \item \textbf{Rational-eigenvalue family and landscape checks:} Exhaustive enumeration of all $48$ coprime rational-eigenvalue witnesses with $p \le 20$ confirming uniqueness of the minimal denominator $\operatorname{denom}(y) = 5$ at $y = 6/5$; monotonicity along $11$ vertical geodesic heights $y \in [1/2, 100]$; block-diagonal embeddings in dimensions $n \in \{2, 3, 4\}$; and exact verification of all four $\SL_2(\R)$ rows in Table~\ref{tab:isometry-classes}.
+\end{enumerate}
+
+\subsection{Stage~2: Primary-Source Prior-Art Audit}
+
+On December 3, 2026, \code{scripts/02_prior_art_audit.py} queried primary scholarly and benchmark APIs, archiving timestamped responses in \code{reports/prior_art_report.json}:
+\begin{itemize}
+  \item \textbf{Left to Solve upstream Git tree \& pending queue:} On upstream commit \newline \tcode{29f946d4efcaf4e1e9ed52160fa9005c7bcde8b3}, \code{statements/mo-460923.lean} is present, \code{proofs/mo-460923.lean} is absent (\code{proof_merged_on_main} $= \code{false}$), and \code{/api/pending} reports $0$ competing pending PRs as of \tcode{2026-12-03T08:07:43.421Z}.
+  \item \textbf{MathOverflow StackExchange API:} Question~460923 (by Sumanta, created \tcode{2023-12-23T19:25:49Z}, edited \tcode{2023-12-26T15:46:41Z}) has \code{is_answered} $= \code{false}$, $0$ answers, and $3$ comments (by Moishe Kohan and Sumanta).
+  \item \textbf{Zenodo, arXiv, OpenAlex, and Crossref:} Queries on Zenodo and arXiv found no prior formally verified Lean~4 disproof of \code{mo-460923}; all $8$ scholarly DOIs in \code{paper/refs.bib} were directly verified against the Crossref REST API (\code{status} $= \code{VERIFIED}$).
+\end{itemize}
+
+\subsection{Methodology Disclosure and Reproducibility}
+
+In accordance with transparent formal-mathematics publishing practices, we disclose that automated proof-search and LLM-assisted formalization tools were used during witness discovery, Lean~4 tactic synthesis, and manuscript drafting. Mathematical soundness does not rely on any heuristic or AI component: the formal theorem \code{OMA.disproof} is checked end-to-end by the Lean~\code{v4.33.1} kernel using only standard axioms, and every numerical, algebraic, and bibliographic claim in this preprint is independently re-verified by our deterministic Python scripts (\code{01_verify_artifact.py}, \code{02_prior_art_audit.py}, and \code{03_review_harness.py}).
+
+All artifacts are openly archived under a dual CC-BY-4.0 / MIT license at:
+\begin{center}
+  \href{https://github.com/h1neolzr7f/symmetric-space-sl-displacement-disproof}{\code{https://github.com/h1neolzr7f/symmetric-space-sl-displacement-disproof}}
+\end{center}
+Independent verification runs in under one second via:
+\begin{center}
+  \texttt{make verify \&\& make audit} \qquad and \qquad \texttt{cd lean \&\& lake env lean mo-460923.lean}.
+\end{center}
+
+\section*{Acknowledgments}
+We thank Sumanta for posing MathOverflow Question~460923, Moishe Kohan for pointing out the $d=2$ parabolic horocyclic mechanism in the comments, Richard D. Canary for his widely read lecture notes on Anosov representations, and the maintainers of \code{lefttosolve2/open-math-agents} and Mathlib for maintaining the formal problem statement and matrix/polynomial libraries.
+
+\bibliographystyle{plainurl}
+\bibliography{refs}
+
+\end{document}

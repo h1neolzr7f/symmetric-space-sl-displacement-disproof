@@ -1,0 +1,422 @@
+{
+  "generated_at_utc": "2026-12-03T08:37:40Z",
+  "problem_id": "mo-460923",
+  "target_declaration": "OMA.disproof",
+  "upstream_statement": "OMA.S_mo_460923.main",
+  "elapsed_seconds": 0.0193,
+  "proof_sha256": "f3c2c7c70efa01be021ec84f9f292a06abb7d343dbd545d3147b1f7a057ed895",
+  "statement_sha256": "db0661ad923f9bd5acbd9b640eae2b1abc8519abd73e397bf06d77fb3daf16af",
+  "static_hygiene": {
+    "proof_sha256": "f3c2c7c70efa01be021ec84f9f292a06abb7d343dbd545d3147b1f7a057ed895",
+    "statement_sha256": "db0661ad923f9bd5acbd9b640eae2b1abc8519abd73e397bf06d77fb3daf16af",
+    "proof_lines": 105,
+    "proof_bytes": 5284,
+    "statement_lines": 21,
+    "statement_bytes": 822,
+    "theorem_and_lemma_count": 1,
+    "theorem_names": [
+      "OMA.disproof"
+    ],
+    "definition_and_structure_count": 0,
+    "definition_names": [],
+    "internal_let_bindings": [
+      "A",
+      "M"
+    ],
+    "internal_set_bindings": [
+      "B₁",
+      "r₁",
+      "r₂",
+      "B₂"
+    ],
+    "internal_have_steps": [
+      "hA",
+      "hM",
+      "hle",
+      "hB₁_eq",
+      "h1inv",
+      "hB₁_tr",
+      "hB₁_det",
+      "hsq5",
+      "hr_add",
+      "hr_mul",
+      "hB₁_cp",
+      "h1",
+      "hB₁_roots",
+      "hr2_eq",
+      "hB₁_sum",
+      "hMinv",
+      "hB₂_eq",
+      "hB₂_tr",
+      "hB₂_det",
+      "hB₂_cp",
+      "h1",
+      "hB₂_roots",
+      "hB₂_sum",
+      "hinv",
+      "hlt_r",
+      "h0",
+      "hgt",
+      "hlog_pos",
+      "hlog_lt",
+      "hsq_lt",
+      "hsqrt_lt"
+    ],
+    "internal_have_count": 31,
+    "target_signature_verified": true,
+    "forbidden_token_hits": {},
+    "hygiene_pass": true
+  },
+  "counterexample_verification": {
+    "matrix_A": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "0",
+        "1"
+      ]
+    ],
+    "matrix_M": [
+      [
+        "6/5",
+        "0"
+      ],
+      [
+        "0",
+        "5/6"
+      ]
+    ],
+    "det_A": "1",
+    "det_M": "1",
+    "M_positive_definite": true,
+    "A_is_normal": false,
+    "B1_exact": [
+      [
+        "2",
+        "1"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "B1_trace": "3",
+    "B1_det": "1",
+    "B1_charpoly": "X^2 - 3*X + 1",
+    "B1_eigenvalues_exact": [
+      "(3 + sqrt(5))/2",
+      "(3 - sqrt(5))/2"
+    ],
+    "B1_r1_60d": "2.618033988749894848204586834365638117720309179805762862135449",
+    "B1_r2_60d": "0.381966011250105151795413165634361882279690820194237137864551",
+    "B2_exact": [
+      [
+        "61/36",
+        "25/36"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "AMAT_exact": [
+      [
+        "61/30",
+        "5/6"
+      ],
+      [
+        "5/6",
+        "5/6"
+      ]
+    ],
+    "B2_trace": "97/36",
+    "B2_det": "1",
+    "B2_charpoly": "X^2 - (97/36)*X + 1 = (X - 9/4)*(X - 4/9)",
+    "B2_eigenvalues_exact": [
+      "9/4",
+      "4/9"
+    ],
+    "algebraic_witness_5_minus_9_over_4": "11/4",
+    "d_I_AIAT_closed_form": "sqrt(2) * ln((1 + sqrt(5))/2) = (1/sqrt(2)) * ln((3 + sqrt(5))/2)",
+    "d_M_AMAT_closed_form": "sqrt(2) * ln(3/2) = (1/sqrt(2)) * ln(9/4)",
+    "d_I_AIAT_60d": "0.680536289373600403147848065182921433849308083637980452999205",
+    "d_M_AMAT_60d": "0.573414254955639256215652118220313226169428215729488528001271",
+    "gap_d1_minus_d2_60d": "0.107122034417961146932195946962608207679879867908491924997934",
+    "ratio_d2_over_d1_60d": "0.842591738176722921448473104597781602918849154535427338362782",
+    "percent_reduction_6d": "15.740826",
+    "hyperbolic_cross_check_max_err": "6E-80",
+    "strict_inequality_verified": true
+  },
+  "rational_family_and_geodesic_profile": {
+    "scan_bound_p_max": 20,
+    "rational_witness_count": 48,
+    "minimal_denominator_witness": {
+      "p": 3,
+      "q": 2,
+      "y_exact": "6/5",
+      "y_denominator": 5,
+      "y_numerator": 6,
+      "lambda_plus": "9/4",
+      "lambda_minus": "4/9",
+      "trace": "97/36",
+      "distance_12d": "0.573414254956"
+    },
+    "minimal_denominator_unique": true,
+    "smallest_6_rational_witnesses": [
+      {
+        "p": 3,
+        "q": 2,
+        "y_exact": "6/5",
+        "y_denominator": 5,
+        "y_numerator": 6,
+        "lambda_plus": "9/4",
+        "lambda_minus": "4/9",
+        "trace": "97/36",
+        "distance_12d": "0.573414254956"
+      },
+      {
+        "p": 4,
+        "q": 3,
+        "y_exact": "12/7",
+        "y_denominator": 7,
+        "y_numerator": 12,
+        "lambda_plus": "16/9",
+        "lambda_minus": "9/16",
+        "trace": "337/144",
+        "distance_12d": "0.406843888513"
+      },
+      {
+        "p": 5,
+        "q": 4,
+        "y_exact": "20/9",
+        "y_denominator": 9,
+        "y_numerator": 20,
+        "lambda_plus": "25/16",
+        "lambda_minus": "16/25",
+        "trace": "881/400",
+        "distance_12d": "0.315572636625"
+      },
+      {
+        "p": 6,
+        "q": 5,
+        "y_exact": "30/11",
+        "y_denominator": 11,
+        "y_numerator": 30,
+        "lambda_plus": "36/25",
+        "lambda_minus": "25/36",
+        "trace": "1921/900",
+        "distance_12d": "0.257841618331"
+      },
+      {
+        "p": 7,
+        "q": 6,
+        "y_exact": "42/13",
+        "y_denominator": 13,
+        "y_numerator": 42,
+        "lambda_plus": "49/36",
+        "lambda_minus": "36/49",
+        "trace": "3697/1764",
+        "distance_12d": "0.218001982061"
+      },
+      {
+        "p": 8,
+        "q": 7,
+        "y_exact": "56/15",
+        "y_denominator": 15,
+        "y_numerator": 56,
+        "lambda_plus": "64/49",
+        "lambda_minus": "49/64",
+        "trace": "6497/3136",
+        "distance_12d": "0.188841906452"
+      }
+    ],
+    "vertical_geodesic_profile": [
+      {
+        "y": "1/2",
+        "trace_B": "6",
+        "lambda_max_12d": "5.828427124746",
+        "d_X2_12d": "1.246450480280",
+        "d_H2_12d": "1.762747174039"
+      },
+      {
+        "y": "2/3",
+        "trace_B": "17/4",
+        "lambda_max_12d": "4.000000000000",
+        "d_X2_12d": "0.980258143469",
+        "d_H2_12d": "1.386294361120"
+      },
+      {
+        "y": "4/5",
+        "trace_B": "57/16",
+        "lambda_max_12d": "3.255309551884",
+        "d_X2_12d": "0.834589204182",
+        "d_H2_12d": "1.180287371564"
+      },
+      {
+        "y": "1",
+        "trace_B": "3",
+        "lambda_max_12d": "2.618033988750",
+        "d_X2_12d": "0.680536289374",
+        "d_H2_12d": "0.962423650119"
+      },
+      {
+        "y": "6/5",
+        "trace_B": "97/36",
+        "lambda_max_12d": "2.250000000000",
+        "d_X2_12d": "0.573414254956",
+        "d_H2_12d": "0.810930216216"
+      },
+      {
+        "y": "3/2",
+        "trace_B": "22/9",
+        "lambda_max_12d": "1.924950591149",
+        "d_X2_12d": "0.463084443467",
+        "d_H2_12d": "0.654900300475"
+      },
+      {
+        "y": "2",
+        "trace_B": "9/4",
+        "lambda_max_12d": "1.640388203202",
+        "d_X2_12d": "0.349970426153",
+        "d_H2_12d": "0.494932923095"
+      },
+      {
+        "y": "3",
+        "trace_B": "19/9",
+        "lambda_max_12d": "1.393486807239",
+        "d_X2_12d": "0.234624465050",
+        "d_H2_12d": "0.331809100539"
+      },
+      {
+        "y": "5",
+        "trace_B": "51/25",
+        "lambda_max_12d": "1.220997512422",
+        "d_X2_12d": "0.141186708366",
+        "d_H2_12d": "0.199668157798"
+      },
+      {
+        "y": "10",
+        "trace_B": "201/100",
+        "lambda_max_12d": "1.105124921973",
+        "d_X2_12d": "0.070681248432",
+        "d_H2_12d": "0.099958380139"
+      },
+      {
+        "y": "100",
+        "trace_B": "20001/10000",
+        "lambda_max_12d": "1.010050124999",
+        "d_X2_12d": "0.007071038349",
+        "d_H2_12d": "0.009999958334"
+      }
+    ],
+    "strictly_decreasing_verified": true,
+    "infimum_translation_length": "0"
+  },
+  "higher_dimensions_and_isometry_classes": {
+    "higher_dimension_embeddings": [
+      {
+        "n": 2,
+        "trace_B1": "3",
+        "trace_B2": "97/36",
+        "extra_unit_eigenvalues": 0,
+        "d_I_12d": "0.680536289374",
+        "d_M_12d": "0.573414254956",
+        "verified": true
+      },
+      {
+        "n": 3,
+        "trace_B1": "4",
+        "trace_B2": "133/36",
+        "extra_unit_eigenvalues": 1,
+        "d_I_12d": "0.680536289374",
+        "d_M_12d": "0.573414254956",
+        "verified": true
+      },
+      {
+        "n": 4,
+        "trace_B1": "5",
+        "trace_B2": "169/36",
+        "extra_unit_eigenvalues": 2,
+        "d_I_12d": "0.680536289374",
+        "d_M_12d": "0.573414254956",
+        "verified": true
+      }
+    ],
+    "sl2_isometry_classes": {
+      "non_normal_hyperbolic": {
+        "A": [
+          [
+            "2",
+            "1"
+          ],
+          [
+            "0",
+            "1/2"
+          ]
+        ],
+        "M_axis": [
+          [
+            "13/9",
+            "-2/3"
+          ],
+          [
+            "-2/3",
+            "1"
+          ]
+        ],
+        "trace_at_I": "21/4",
+        "trace_at_M": "17/4",
+        "d_at_I_12d": "1.145368930092",
+        "d_at_M_12d": "0.980258143469",
+        "translation_length_12d": "0.980258143469",
+        "violates_conjecture": true
+      },
+      "non_normal_elliptic": {
+        "A": [
+          [
+            "0",
+            "-4"
+          ],
+          [
+            "1/4",
+            "0"
+          ]
+        ],
+        "M_fixed": [
+          [
+            "4",
+            "0"
+          ],
+          [
+            "0",
+            "1/4"
+          ]
+        ],
+        "trace_at_I": "257/16",
+        "trace_at_M": "2",
+        "d_at_I_12d": "1.960516286937",
+        "d_at_M_12d": "0.000000000000",
+        "translation_length_12d": "0.000000000000",
+        "violates_conjecture": true
+      },
+      "normal_hyperbolic_control": {
+        "A": [
+          [
+            "2",
+            "0"
+          ],
+          [
+            "0",
+            "1/2"
+          ]
+        ],
+        "trace_formula": "17/4 + (9/4)*b^2",
+        "d_at_I_12d": "0.980258143469",
+        "identity_minimizes_all_tested": true
+      }
+    }
+  },
+  "overall_pass": true
+}

@@ -1,0 +1,282 @@
+{
+  "generated_at_utc": "2026-12-03T08:19:05Z",
+  "problem_id": "mo-460923",
+  "lefttosolve_primary_audit": {
+    "upstream_commit_checked": "29f946d4efcaf4e1e9ed52160fa9005c7bcde8b3",
+    "statement_exists_on_main": true,
+    "proof_merged_on_main": false,
+    "competing_pending_prs": {},
+    "pending_as_of": "2026-12-03T08:07:43.421Z"
+  },
+  "mathoverflow_primary_audit": {
+    "question_id": 460923,
+    "title": "A property of the Riemannian metric on the symmetric space $X_\\textsf{d}=\\textsf{SL}(d,\\Bbb R)/\\textsf{SO}(d)$",
+    "author": "Sumanta",
+    "created_utc": "2023-12-23T19:25:49Z",
+    "edited_utc": "2023-12-26T15:46:41Z",
+    "is_answered": false,
+    "answer_count": 0,
+    "comment_count": 3,
+    "comment_authors": [
+      "Moishe Kohan",
+      "Sumanta"
+    ],
+    "link": "https://mathoverflow.net/questions/460923/a-property-of-the-riemannian-metric-on-the-symmetric-space-x-textsfd-textsf"
+  },
+  "zenodo_records": [
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.5703427",
+      "title": "Matlab fitting tools for grazing incidence X-ray offspecular scattering (GIXOS) data from Langmuir lipid monolayers",
+      "publication_date": "2021-11-15",
+      "creators": [
+        "Shen, Chen"
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.1145/3433164",
+      "title": "A Critical Reassessment of the Saerens-Latinne-Decaestecker Algorithm for Posterior Probability Adjustment",
+      "publication_date": "2020-12-20",
+      "creators": [
+        "Esuli, Andrea",
+        "Molinari, Alessio",
+        "Sebastiani, Fabrizio"
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.1147446",
+      "title": "Story Link Detection in Turkish Corpus",
+      "publication_date": "2013-11-17",
+      "creators": [
+        "Güven Köse",
+        "Yaşar Tonta",
+        "Hamid Ahmadlouei"
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.14018037",
+      "title": "Raising Awareness of Prospective Preschool Teachers about Specific Learning Disabilities",
+      "publication_date": "2024-10-31",
+      "creators": [
+        "İnce, Merve",
+        "Özaydın, Ruken",
+        "Kaplan, İrem",
+        "Atıcı, Nisa Nur"
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.20800539",
+      "title": "The Impact Of Clustering Indicators Based on Cluster Actors on Sustainable Local Development: An Application in Tra1 Region Provinces",
+      "publication_date": "2026-06-30",
+      "creators": [
+        "YAPRAKLI, Sevda",
+        "ASLAN, Omer Faruk"
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.3256432",
+      "title": "SLD: Sports Leagues Dataset",
+      "publication_date": "2019-06-25",
+      "creators": [
+        "Bastos, André A.",
+        "Salim, Matheus O.",
+        "Brandão, Wladmir C."
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.17405651",
+      "title": "Loss of <i>Cdkn1a</i> protects against MASLD alone or with alcohol intake by preserving lipid homeostasis",
+      "publication_date": "2025-10-21",
+      "creators": [
+        "Lamas-Paz A",
+        "Hionides-Gutiérrez A",
+        "Guo F",
+        "Jorquera G"
+      ]
+    },
+    {
+      "query": "\"symmetric space\" \"SL(d\" \"Lean\"",
+      "doi": "10.5281/zenodo.22917899",
+      "title": "PyBOX-Web",
+      "publication_date": "2026-09-23",
+      "creators": [
+        "Giansante, Silvia"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.3390/coatings9020085",
+      "title": "Design of Highly Active Electrodes for Hydrogen Evolution Reaction Based on Mo-Rich Alloys Electrodeposited from Ammonium Acetate Bath",
+      "publication_date": "2019-01-30",
+      "creators": [
+        "Vernickaite Edita",
+        "Bersirova Oksana",
+        "Cesiulis Henrikas",
+        "Tsyntsaru Natalia"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.5281/zenodo.13986574",
+      "title": "FrancescSerratosa/MO-NanoDatabase: MO-NanoDatabase",
+      "publication_date": "2024-10-24",
+      "creators": [
+        "Serratosa, Francesc",
+        "Segura Alabart, Natàlia"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.1002/ardp.18691880327",
+      "title": "Wa-mo, Bamboo muchroom, Than-mo",
+      "publication_date": "1869-01-01",
+      "creators": [
+        "Köhler,"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.5281/zenodo.17064950",
+      "title": "Wandecairang/2025-Mo-RAC: Data Mo RAC",
+      "publication_date": "2025-09-05",
+      "creators": [
+        "Wandecairang",
+        "Michael Short"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.5281/zenodo.24539587",
+      "title": "MO-ERNAO",
+      "publication_date": "2026-11-25",
+      "creators": [
+        "Sanjalawe, Yousef"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.5281/zenodo.10401296",
+      "title": "Mo-BiVo4",
+      "publication_date": "2023-12-18",
+      "creators": [
+        "Beranek, Radim",
+        "Streb, Carsten"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.5281/zenodo.24756832",
+      "title": "MO-ERNAO",
+      "publication_date": "2026-12-02",
+      "creators": [
+        "Sanjalawe, Yousef"
+      ]
+    },
+    {
+      "query": "mo-460923",
+      "doi": "10.5281/zenodo.3756201",
+      "title": "Anomalous datasets for 6UG0 and 6VXT",
+      "publication_date": "2020-04-17",
+      "creators": [
+        "Kang, Wonchull",
+        "Lee, Chi Chung",
+        "Jasniewski, Andrew J",
+        "Ribbe, Markus W"
+      ]
+    }
+  ],
+  "arxiv_preprints": [],
+  "openalex_works": [
+    {
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "crossref_bibtex_verification": [
+    {
+      "doi": "10.1007/978-3-662-12494-9",
+      "status": "VERIFIED",
+      "title": "Metric Spaces of Non-Positive Curvature",
+      "container": "Grundlehren der mathematischen Wissenschaften",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 1999
+    },
+    {
+      "doi": "10.1090/gsm/034",
+      "status": "VERIFIED",
+      "title": "Differential Geometry, Lie Groups, and Symmetric Spaces",
+      "container": "Graduate Studies in Mathematics",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 2001
+    },
+    {
+      "doi": "10.1515/9781400827787",
+      "status": "VERIFIED",
+      "title": "Positive Definite Matrices",
+      "container": "Princeton University Press",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 2009
+    },
+    {
+      "doi": "10.1007/978-1-4612-0653-8",
+      "status": "VERIFIED",
+      "title": "Matrix Analysis",
+      "container": "Graduate Texts in Mathematics",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 1997
+    },
+    {
+      "doi": "10.1073/pnas.35.7.408",
+      "status": "VERIFIED",
+      "title": "Inequalities between the Two Kinds of Eigenvalues of a Linear Transformation",
+      "container": "Proceedings of the National Academy of Sciences",
+      "volume": "35",
+      "issue": "7",
+      "page": "408-411",
+      "year": 1949
+    },
+    {
+      "doi": "10.1007/978-1-4612-0541-8",
+      "status": "VERIFIED",
+      "title": "Fundamentals of Differential Geometry",
+      "container": "Graduate Texts in Mathematics",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 1999
+    },
+    {
+      "doi": "10.1007/978-3-030-79876-5_37",
+      "status": "VERIFIED",
+      "title": "The Lean 4 Theorem Prover and Programming Language",
+      "container": "Lecture Notes in Computer Science",
+      "volume": null,
+      "issue": null,
+      "page": "625-635",
+      "year": 2021
+    },
+    {
+      "doi": "10.1145/3372885.3373824",
+      "status": "VERIFIED",
+      "title": "The lean mathematical library",
+      "container": "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs",
+      "volume": null,
+      "issue": null,
+      "page": "367-381",
+      "year": 2020
+    }
+  ]
+}

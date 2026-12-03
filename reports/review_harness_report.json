@@ -1,0 +1,138 @@
+{
+  "paper_review_checks": [
+    {
+      "check": "Claim-Evidence: Proof SHA-256 digest (f3c2c7c70efa01be021ec84f9f292a06abb7d343dbd545d3147b1f7a057ed895)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Statement SHA-256 digest (db0661ad923f9bd5acbd9b640eae2b1abc8519abd73e397bf06d77fb3daf16af)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean proof lines (105)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean proof bytes (5{,}284)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean statement lines (21)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean statement bytes (822)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Internal have steps (31)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: B2 trace (97/36)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Algebraic excess 11/4 (11/4)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: d(I, A I A^T) 60-digit value (0.680536289373600403147848065182921433849308083637980452999205)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: d(M, A M A^T) 60-digit value (0.573414254955639256215652118220313226169428215729488528001271)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Gap 60-digit value (0.107122034417961146932195946962608207679879867908491924997934)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Percent reduction (15.740826)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Rational witness count (p<=20) (48)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Minimal denominator witness y=6/5 (6/5)",
+      "pass": true
+    },
+    {
+      "check": "Lean declaration & proof-step traceability (33 items)",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "check": "Attribution & scope honesty: credits Sumanta, Moishe Kohan, Canary, Weyl, and normality scope",
+      "pass": true
+    },
+    {
+      "check": "Locked 9-author ORCID roster present in main.tex (including zorda & Jasm1ne)",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "check": "Typography: zero spaces inside \\code{}/\\tcode{} (\\nolinkurl safety)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero severe Overfull hbox (>10pt)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero Undefined refs/citations",
+      "pass": true,
+      "hits": []
+    }
+  ],
+  "zenodo_readiness_audit": {
+    "score": 100.0,
+    "badge": "READY",
+    "dimensions": {
+      "metadata_40pct": {
+        "score": 100.0,
+        "checks": {
+          ".zenodo.json exists": true,
+          ".zenodo.json valid schema": true,
+          "CITATION.cff exists": true,
+          "LICENSE exists": true,
+          "README.md exists": true
+        }
+      },
+      "structure_25pct": {
+        "score": 100.0,
+        "checks": {
+          "README entry point clear": true,
+          "Ordered scripts/ present": true,
+          "Separated lean/ & paper/ & reports/": true,
+          "No junk files": true,
+          ".gitignore present": true
+        }
+      },
+      "reproducibility_20pct": {
+        "score": 100.0,
+        "checks": {
+          "lean-toolchain pinned": true,
+          "lakefile.toml present": true,
+          "No hardcoded absolute paths": true,
+          "Makefile / workflow present": true
+        },
+        "abs_path_files": []
+      },
+      "content_15pct": {
+        "score": 100.0,
+        "checks": {
+          "Repo size < 100MB": true,
+          "Zero secrets/tokens detected": true
+        },
+        "secret_hits": [],
+        "total_bytes": 5076366
+      }
+    }
+  }
+}
